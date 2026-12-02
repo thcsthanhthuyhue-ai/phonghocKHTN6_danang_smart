@@ -7,7 +7,12 @@
    Muốn tạm ẩn một chương: xoá (hoặc đặt // trước) tên chương đó.
    ===================================================================== */
 window.DS_CHUONG = [
+  'chuong0',
   'chuong1',
   'chuong2',
-  'chuong3'
+  'chuong3',
+  'chuong4',
+  'chuong5',
+  'chuong6',
+  'chuong7'
 ];

@@ -140,7 +140,7 @@ main{padding-top:8px}
 
 <nav class="tabs">
   <button class="on" data-tab="t1">⏱ Đồng hồ bấm giây</button>
-  <button data-tab="t2">🕰 Đo chu kì con lắc</button>
+  <button data-tab="t2">🎱 Đo thời gian bi lăn</button>
   <button data-tab="t3">⚡ Phản xạ &amp; cổng quang</button>
   <button data-tab="tx">🧰 Các loại đồng hồ</button>
   <button data-tab="t4">✅ Luyện tập</button>
@@ -182,21 +182,22 @@ main{padding-top:8px}
 <!-- ============ TAB 2 ============ -->
 <section class="tab" id="t2">
   <div class="card goal">
-    <h2>Nhiệm vụ</h2>
-    <p style="margin:0"><b>Chu kì</b> của con lắc là thời gian để con lắc thực hiện <b>một dao động</b> (đi từ biên này sang biên kia rồi quay về chỗ cũ). Một dao động diễn ra rất nhanh, nên ta đo thời gian của <b>10 dao động</b> rồi chia cho 10 để kết quả chính xác hơn.</p>
+    <h2>Nhiệm vụ: đo thời gian viên bi lăn hết máng nghiêng</h2>
+    <p style="margin:0">Thả viên bi ở đầu máng, bấm đồng hồ <b>đúng lúc thả</b> và bấm dừng <b>đúng lúc bi chạm chặn cuối máng</b>. Đo <b>3 lần</b> rồi tính <b>giá trị trung bình</b> (giống cách đo chiều dài ở Bài 5) để kết quả tin cậy hơn.</p>
   </div>
   <div class="grid2">
     <div class="card">
-      <svg id="pend" class="stage" viewBox="0 0 420 380"></svg>
+      <svg id="rollTrack" class="stage" viewBox="0 0 640 330"></svg>
       <div class="row">
-        <button class="btn main" id="pGo">▶ Thả con lắc</button>
-        <button class="btn ghost" id="pStop">■ Giữ lại</button>
-        <label class="lbl" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="pCount"> Hiện bộ đếm dao động</label>
+        <button class="btn main" id="blGo">▶ Thả bi</button>
+        <button class="btn ghost" id="blBack">↺ Đặt bi về đầu máng</button>
+        <label class="lbl" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="blGate"> Gắn cổng quang điện (đo tự động)</label>
       </div>
-      <label class="lbl">Chiều dài dây: <span id="pLv" class="pill"></span></label>
-      <input type="range" id="pL" min="0.25" max="1.5" step="0.05" value="1">
-      <label class="lbl">Góc kéo lệch ban đầu: <span id="pAv" class="pill"></span></label>
-      <input type="range" id="pA" min="4" max="15" step="1" value="10">
+      <label class="lbl">Chiều dài máng: <span id="blLv" class="pill"></span></label>
+      <input type="range" id="blL" min="0.6" max="1.4" step="0.1" value="1">
+      <label class="lbl">Độ cao đầu máng: <span id="blHv" class="pill"></span></label>
+      <input type="range" id="blH" min="0.05" max="0.15" step="0.01" value="0.10">
+      <p class="note" id="blOut"></p>
     </div>
     <div class="card">
       <h3>Đồng hồ bấm giây</h3>
@@ -206,13 +207,13 @@ main{padding-top:8px}
         <button class="btn ghost bigbtn" id="p2Reset">⟲ Về 0</button>
       </div>
       <div class="row">
-        <label class="lbl">Thời gian 10 dao động:</label>
+        <label class="lbl">Thời gian bi lăn:</label>
         <input class="num" id="pAns" inputmode="decimal"> <span>s</span>
-        <button class="btn main" id="pCheck">Ghi &amp; kiểm tra</button>
+        <button class="btn main" id="pCheck">Ghi kết quả</button>
       </div>
       <div class="fb" id="pFb"></div>
-      <div class="tablewrap"><table class="data" id="pTbl"><thead><tr><th>Chiều dài dây</th><th>t (10 dao động)</th><th>Chu kì T = t : 10</th><th>Giá trị chuẩn</th></tr></thead><tbody></tbody></table></div>
-      <p class="note">Gợi ý: đo với nhiều chiều dài dây khác nhau. Em thấy chu kì thay đổi thế nào khi dây dài hơn?</p>
+      <div class="tablewrap"><table class="data" id="pTbl"><thead><tr><th>Máng</th><th>Lần 1</th><th>Lần 2</th><th>Lần 3</th><th>Trung bình t<sub>TB</sub></th></tr></thead><tbody></tbody></table></div>
+      <p class="note">Gợi ý: đổi chiều dài hoặc độ cao của máng rồi đo lại. Máng dài hơn thì thời gian lăn thay đổi thế nào? Máng dốc hơn thì sao?</p>
     </div>
   </div>
 </section>
@@ -669,7 +670,7 @@ function drawScale(g, { x0, y, len, unit, n, dir = -1, major = 10, mid = 5, labe
     const hand = (a, L, w, c) => S('line', { x1: cx, y1: 66, x2: cx + L * Math.sin(a), y2: 66 - L * Math.cos(a), stroke: c, 'stroke-width': w, 'stroke-linecap': 'round' }, ql);
     hand(H * Math.PI / 6, 24, 4, '#222'); hand(M * Math.PI / 30, 36, 3, '#222'); hand(sec * Math.PI / 30, 40, 1.5, '#d32f2f');
     S('rect', { x: cx - 52, y: 124, width: 104, height: 122, rx: 8, fill: '#4e342e' }, ql);
-    const th = 0.32 * Math.sin(tq * Math.PI); // chu kì 2 s
+    const th = 0.32 * Math.sin(tq * Math.PI); // quả lắc đồng hồ đung đưa
     const lx = cx + 100 * Math.sin(th), ly = 128 + 100 * Math.cos(th);
     S('line', { x1: cx, y1: 128, x2: lx, y2: ly, stroke: '#ffd54f', 'stroke-width': 3 }, ql);
     S('circle', { cx: lx, cy: ly, r: 14, fill: '#ffb300', stroke: '#8d6e00', 'stroke-width': 2 }, ql);
@@ -751,65 +752,71 @@ Stopwatch.prototype.reset = function () { this.acc = 0; this.t0 = null; };
   };
 })();
 
-/* ================== TAB 2: CON LẮC ================== */
+/* ================== TAB 2: ĐO THỜI GIAN VIÊN BI LĂN TRÊN MÁNG NGHIÊNG ================== */
 (function () {
-  const svg = $('#pend'), G = 9.8, PX = 220, O = { x: 210, y: 30 };
-  S('rect', { x: 120, y: 14, width: 180, height: 16, rx: 3, fill: '#6d4c41' }, svg);
-  S('rect', { x: 200, y: 30, width: 20, height: 6, fill: '#424242' }, svg);
-  const arcG = S('g', {}, svg);
-  const str = S('line', { x1: O.x, y1: O.y, x2: O.x, y2: 200, stroke: '#333', 'stroke-width': 1.6 }, svg);
-  const bob = S('circle', { cx: O.x, cy: 200, r: 14, fill: 'url(#gb)' }, svg);
-  const defs = S('defs', {}, svg);
-  const gr = S('radialGradient', { id: 'gb', cx: '35%', cy: '35%' }, defs);
-  S('stop', { offset: '0%', 'stop-color': '#fff' }, gr); S('stop', { offset: '100%', 'stop-color': '#1565c0' }, gr);
-  const cnt = S('text', { x: 400, y: 360, 'font-size': 18, 'text-anchor': 'end', 'font-weight': 700, fill: '#8e1f8f', text: '' }, svg);
-  const st = { L: 1, A0: 10, th: 0, w: 0, run: false, n: 0, prevW: 0 };
-  function period() { const a = st.A0 * Math.PI / 180; return 2 * Math.PI * Math.sqrt(st.L / G) * (1 + a * a / 16); }
-  function drawArc() {
-    arcG.innerHTML = '';
-    const r = st.L * PX, a = st.A0 * Math.PI / 180;
-    S('path', { d: `M${O.x - r * Math.sin(a)} ${O.y + r * Math.cos(a)} A${r} ${r} 0 0 0 ${O.x + r * Math.sin(a)} ${O.y + r * Math.cos(a)}`, fill: 'none', stroke: '#b39ddb', 'stroke-dasharray': '4 4' }, arcG);
-    S('line', { x1: O.x, y1: O.y, x2: O.x, y2: O.y + r + 20, stroke: '#ccc', 'stroke-dasharray': '3 4' }, arcG);
+  /* Viên bi lăn không trượt trên máng nghiêng: gia tốc a = 5/7 · g · h/L (mô hình vật lí dùng để tính thời gian chuẩn) */
+  const svg = $('#rollTrack'), G = 9.8, X0 = 60, Y0 = 290, PX = 380;
+  const st = { L: 1, H: 0.1, s: 0, v: 0, run: false, done: false, t: 0, rows: [] };
+  const acc = () => 5 / 7 * G * st.H / st.L;
+  const tTrue = () => Math.sqrt(2 * st.L / acc());
+  const scene = S('g', {}, svg), ballG = S('g', {}, svg);
+  const ball = S('circle', { r: 13, fill: '#1565c0', stroke: '#0d3c75', 'stroke-width': 2 }, ballG);
+  const spoke = S('line', { stroke: '#fff', 'stroke-width': 3 }, ballG);
+  function geom() { const len = st.L * PX, hy = st.H * PX * 1.6; const ang = Math.atan2(hy, len); return { len, hy, ang, x1: X0, y1: Y0 - hy, x2: X0 + len, y2: Y0 }; }
+  function drawScene() {
+    const g = geom(); scene.innerHTML = '';
+    S('rect', { x: 0, y: Y0 + 8, width: 640, height: 40, fill: '#d7ccc8' }, scene);
+    S('rect', { x: g.x1 - 14, y: g.y1, width: 14, height: Y0 - g.y1 + 8, fill: '#8d6e63' }, scene);
+    S('line', { x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, stroke: '#6d4c41', 'stroke-width': 8, 'stroke-linecap': 'round' }, scene);
+    S('rect', { x: g.x2 + 2, y: Y0 - 34, width: 10, height: 42, fill: '#c62828' }, scene);
+    S('text', { x: g.x2 + 7, y: Y0 - 40, 'text-anchor': 'middle', 'font-size': 13, fill: '#c62828', text: 'chặn' }, scene);
+    S('text', { x: (g.x1 + g.x2) / 2, y: Y0 + 32, 'text-anchor': 'middle', 'font-size': 15, fill: '#3e2723', text: 'L = ' + fmt(st.L * 100, 0) + ' cm' }, scene);
+    S('text', { x: g.x1 - 22, y: (g.y1 + Y0) / 2, 'text-anchor': 'end', 'font-size': 15, fill: '#3e2723', text: 'h = ' + fmt(st.H * 100, 0) + ' cm' }, scene);
+    if ($('#blGate').checked) [g.x1 + 18, g.x2 - 8].forEach((x, i) => { const y = g.y1 + (x - g.x1) * Math.tan(g.ang);
+      S('rect', { x: x - 4, y: y - 46, width: 8, height: 34, fill: '#455a64' }, scene); S('text', { x, y: y - 50, 'text-anchor': 'middle', 'font-size': 12, fill: '#455a64', text: i ? 'B' : 'A' }, scene); });
   }
   function place() {
-    const r = st.L * PX, x = O.x + r * Math.sin(st.th), y = O.y + r * Math.cos(st.th);
-    str.setAttribute('x2', x); str.setAttribute('y2', y); bob.setAttribute('cx', x); bob.setAttribute('cy', y);
-    cnt.textContent = $('#pCount').checked ? 'Số dao động: ' + st.n : '';
+    const g = geom(), f = st.s / st.L, x = g.x1 + f * (g.x2 - g.x1), y = g.y1 + f * (g.y2 - g.y1);
+    const cx = x - 14 * Math.sin(g.ang), cy = y - 14 * Math.cos(g.ang);
+    ball.setAttribute('cx', cx); ball.setAttribute('cy', cy);
+    const rot = st.s * PX / 13; spoke.setAttribute('x1', cx - 12 * Math.cos(rot)); spoke.setAttribute('y1', cy - 12 * Math.sin(rot)); spoke.setAttribute('x2', cx + 12 * Math.cos(rot)); spoke.setAttribute('y2', cy + 12 * Math.sin(rot));
   }
-  function reset() { st.run = false; st.th = -st.A0 * Math.PI / 180; st.w = 0; st.n = 0; drawArc(); place(); }
+  function back() { st.run = false; st.done = false; st.s = 0; st.v = 0; st.t = 0; drawScene(); place(); }
   loop(dt => {
     if (st.run) {
-      const sub = 20, h = dt / sub;
-      for (let i = 0; i < sub; i++) {
-        st.w += -(G / st.L) * Math.sin(st.th) * h;
-        st.th += st.w * h;
-        if (st.prevW < 0 && st.w >= 0) st.n++; // trở về biên ban đầu: tròn 1 dao động
-        st.prevW = st.w;
-      }
+      st.t += dt; st.s = Math.min(st.L, 0.5 * acc() * st.t * st.t);
+      if (st.s >= st.L) { st.run = false; st.done = true; beep(1200, .08, 1);
+        if ($('#blGate').checked) $('#blOut').innerHTML = '⚡ Cổng quang điện đo được: <b>' + fmt(tTrue(), 3) + ' s</b> (chính xác đến 0,001 s, không phụ thuộc phản xạ của tay).'; }
     }
     place();
   });
-  const upd = () => { st.L = +$('#pL').value; st.A0 = +$('#pA').value; $('#pLv').textContent = fmt(st.L * 100, 0) + ' cm'; $('#pAv').textContent = st.A0 + '°'; reset(); };
-  $('#pL').oninput = upd; $('#pA').oninput = upd; $('#pCount').onchange = place;
-  $('#pGo').onclick = () => { reset(); st.run = true; st.prevW = 0; };
-  $('#pStop').onclick = reset;
+  const upd = () => { st.L = +$('#blL').value; st.H = +$('#blH').value; $('#blLv').textContent = fmt(st.L * 100, 0) + ' cm'; $('#blHv').textContent = fmt(st.H * 100, 0) + ' cm'; $('#blOut').textContent = ''; back(); };
+  $('#blL').oninput = upd; $('#blH').oninput = upd; $('#blGate').onchange = () => { drawScene(); place(); };
+  $('#blGo').onclick = () => { back(); $('#blOut').textContent = ''; st.run = true; };
+  $('#blBack').onclick = back;
   upd();
 
   const sw = new Stopwatch();
   loop(() => $('#p2Dig').textContent = fmtTime(sw.value()));
   $('#p2Start').onclick = () => { sw.toggle(); $('#p2Start').textContent = sw.running() ? '■ Dừng' : '▶ Bấm'; if (!sw.running()) $('#pAns').value = fmt(sw.value(), 2); };
   $('#p2Reset').onclick = () => { if (sw.running()) return toast('Hãy dừng đồng hồ trước'); sw.reset(); };
+  let cur = null; // hàng đang đo (3 lần cho cùng một máng)
   $('#pCheck').onclick = () => {
-    const v = parseNum($('#pAns').value), fb = $('#pFb');
-    if (!(v > 0)) return feedback(fb, 'info', 'Hãy nhập thời gian của 10 dao động.');
-    const T = period(), T10 = 10 * T, e = Math.abs(v - T10) / T10;
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${fmt(st.L * 100, 0)} cm</td><td>${fmt(v, 2)} s</td><td><b>${fmt(v / 10, 3)} s</b></td><td>${fmt(T, 3)} s</td>`;
-    $('#pTbl tbody').appendChild(tr);
-    if (e < 0.04) feedback(fb, 'good', `✔ Rất tốt! Chu kì đo được T = ${fmt(v, 2)} : 10 = <b>${fmt(v / 10, 3)} s</b> (giá trị chuẩn ${fmt(T, 3)} s, sai lệch ${fmt(e * 100, 1)}%).`);
-    else if (Math.abs(v - T) / T < 0.15) feedback(fb, 'bad', '✘ Hình như em chỉ đo <b>1 dao động</b>. Hãy đo thời gian của <b>10 dao động</b> rồi chia cho 10.');
-    else if (Math.abs(v - T10 / 2) / T10 < 0.06) feedback(fb, 'bad', '✘ Em đếm nhầm: mỗi lần con lắc đi từ biên này sang biên kia mới chỉ là <b>nửa dao động</b>. Một dao động là đi rồi quay về đúng chỗ cũ.');
-    else feedback(fb, 'bad', `✘ Sai lệch ${fmt(e * 100, 0)}% – khá lớn. Hãy bấm đồng hồ đúng lúc con lắc ở <b>biên</b> và đếm cẩn thận 10 dao động. Bật "Hiện bộ đếm dao động" để kiểm tra.`);
+    const v = parseNum($('#pAns').value), fb = $('#pFb'), T = tTrue(), key = fmt(st.L * 100, 0) + ' cm / ' + fmt(st.H * 100, 0) + ' cm';
+    if (!(v > 0)) return feedback(fb, 'info', 'Hãy đo rồi nhập thời gian bi lăn (giây).');
+    if (!cur || cur.key !== key || cur.v.length >= 3) { const tr = document.createElement('tr'); tr.innerHTML = `<td>${key}</td><td></td><td></td><td></td><td></td>`; $('#pTbl tbody').appendChild(tr); cur = { key, v: [], tr }; }
+    cur.v.push(v); cur.tr.children[cur.v.length].textContent = fmt(v, 2) + ' s';
+    const d = v - T;
+    let msg = d > 1.2 ? '✘ Thời gian lớn hơn nhiều so với thực tế – hình như em <b>quên đưa đồng hồ về 0</b> trước khi đo.'
+      : d > 0.35 ? '✘ Em bấm <b>muộn</b>: hãy bấm ngay khi thả bi và ngay khi bi chạm chặn. Tay người luôn có <b>thời gian phản xạ</b> khoảng 0,2 – 0,3 s.'
+      : d < -0.35 ? '✘ Em bấm dừng <b>sớm</b> (bi chưa chạm chặn) hoặc bấm bắt đầu muộn.'
+      : '✔ Kết quả hợp lí.';
+    if (cur.v.length === 3) {
+      const tb = (cur.v[0] + cur.v[1] + cur.v[2]) / 3, e = Math.abs(tb - T) / T * 100;
+      cur.tr.children[4].innerHTML = `<b>${fmt(tb, 2)} s</b>`;
+      msg += `<br>📊 t<sub>TB</sub> = (${cur.v.map(x => fmt(x, 2)).join(' + ')}) : 3 = <b>${fmt(tb, 2)} s</b>. Giá trị chuẩn (tính theo mô hình vật lí) ≈ ${fmt(T, 2)} s, sai lệch ${fmt(e, 0)}%.` + (e < 10 ? ' 🎉 Rất tốt!' : ' Hãy luyện bấm đúng lúc hơn hoặc dùng cổng quang điện.');
+    } else msg += `<br>Đã đo ${cur.v.length}/3 lần. Thả bi và đo tiếp.`;
+    feedback(fb, d > 0.35 || d < -0.35 ? 'bad' : 'good', msg);
   };
 })();
 
@@ -925,8 +932,8 @@ Stopwatch.prototype.reset = function () { this.acc = 0; this.t0 = null; };
     { q: 'Để đo thời gian chạy 60 m của học sinh trong giờ thể dục, nên dùng', o: ['đồng hồ bấm giây', 'đồng hồ treo tường', 'lịch', 'đồng hồ cát 1 giờ'], a: 0 },
     { q: 'Để đo thời gian một viên bi lăn qua hai điểm cách nhau 20 cm (rất ngắn), nên dùng', o: ['đồng hồ đo thời gian hiện số với cổng quang điện', 'đồng hồ đeo tay', 'đồng hồ treo tường', 'đồng hồ bấm giây cơ bấm bằng tay'], a: 0, e: 'Thời gian rất ngắn, bấm tay sẽ sai số lớn do thời gian phản xạ.' },
     { q: 'Trước khi đo bằng đồng hồ bấm giây, cần', o: ['đưa đồng hồ về số 0', 'bấm nút Vòng', 'cho đồng hồ chạy trước 5 giây', 'tắt đồng hồ'], a: 0 },
-    { q: 'Vì sao khi đo chu kì con lắc, người ta thường đo thời gian 10 dao động rồi chia cho 10?', o: ['Để giảm ảnh hưởng của sai số khi bấm đồng hồ', 'Vì đồng hồ không đo được thời gian ngắn', 'Để con lắc dao động nhanh hơn', 'Vì 1 dao động không có thời gian'], a: 0 },
-    { q: 'Khi dây treo con lắc dài hơn thì chu kì dao động', o: ['lớn hơn (dao động chậm hơn)', 'nhỏ hơn (dao động nhanh hơn)', 'không thay đổi', 'bằng 0'], a: 0 },
+    { q: 'Vì sao khi đo thời gian bi lăn trên máng, nên đo 3 lần rồi lấy giá trị trung bình?', o: ['Để giảm ảnh hưởng của sai số khi bấm đồng hồ', 'Vì đồng hồ không đo được thời gian ngắn', 'Để viên bi lăn nhanh hơn', 'Vì lần đo đầu tiên luôn sai'], a: 0 },
+    { q: 'Giữ nguyên độ cao đầu máng, nếu dùng máng dài hơn thì thời gian viên bi lăn hết máng', o: ['dài hơn', 'ngắn hơn', 'không thay đổi', 'bằng 0'], a: 0 },
     { q: 'Đồng hồ bấm giây hiển thị 01:25,40. Thời gian đo được là', o: ['85,40 s', '125,40 s', '1,2540 s', '25,40 s'], a: 0, e: '1 phút 25,40 giây = 60 + 25,40 = 85,40 s.' },
     { q: 'ĐCNN của đồng hồ bấm giây điện tử hiển thị đến hàng phần trăm giây là', o: ['0,01 s', '0,1 s', '1 s', '0,001 s'], a: 0 },
     { q: '2,5 phút bằng', o: ['150 giây', '250 giây', '125 giây', '25 giây'], a: 0 }
