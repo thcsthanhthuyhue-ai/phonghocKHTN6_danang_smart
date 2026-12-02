@@ -423,15 +423,15 @@ BANKS.B11.ds = [{ q: L('Đọc bảng chỉ số chất lượng không khí (AQ
 
 /* ===== TRÒ CHƠI Ô CHỮ CHƯƠNG 2: đáp án viết IN HOA, KHÔNG DẤU, VIẾT LIỀN; hàng thứ i phải chứa chữ cái thứ i của từ khoá ===== */
 OCHU[2] = {
-  tuKhoa: 'KHONGKHI', goiY: 'Hỗn hợp khí bao quanh Trái Đất, gồm khoảng 78% nitrogen và 21% oxygen (2 từ).',
+  tuKhoa: 'KHÔNGKHÍ', goiY: 'Hỗn hợp khí bao quanh Trái Đất, gồm khoảng 78% nitrogen và 21% oxygen (2 từ).',
   hang: [
-    ['CHATKHI', 'Chất ở thể này dễ bị nén và chiếm đầy bình chứa (2 từ).'],
-    ['HUUSINH', 'Vật có các đặc trưng sống như trao đổi chất, lớn lên, sinh sản gọi là vật …'],
+    ['CHẤTKHÍ', 'Chất ở thể này dễ bị nén và chiếm đầy bình chứa (2 từ).'],
+    ['HỮUSINH', 'Vật có các đặc trưng sống như trao đổi chất, lớn lên, sinh sản gọi là vật …'],
     ['OXYGEN', 'Khí duy trì sự cháy và sự sống.'],
     ['NITROGEN', 'Khí chiếm khoảng 78% thể tích không khí.'],
-    ['NGUNGTU', 'Quá trình chất chuyển từ thể khí (hơi) sang thể lỏng (2 từ).'],
-    ['KHIHIEM', 'Nhóm khí như argon, chiếm phần rất nhỏ trong không khí (2 từ).'],
-    ['HOINUOC', 'Thành ngoài cốc nước đá có giọt nước chứng tỏ không khí có … (2 từ).'],
-    ['BAYHOI', 'Quá trình chất lỏng chuyển thành hơi ở mặt thoáng (2 từ).']
+    ['NGƯNGTỤ', 'Quá trình chất chuyển từ thể khí (hơi) sang thể lỏng (2 từ).'],
+    ['KHÍHIẾM', 'Nhóm khí như argon, chiếm phần rất nhỏ trong không khí (2 từ).'],
+    ['HƠINƯỚC', 'Thành ngoài cốc nước đá có giọt nước chứng tỏ không khí có … (2 từ).'],
+    ['BAYHƠI', 'Quá trình chất lỏng chuyển thành hơi ở mặt thoáng (2 từ).']
   ]
 };

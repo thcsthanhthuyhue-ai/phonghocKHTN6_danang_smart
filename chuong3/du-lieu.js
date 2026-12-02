@@ -511,14 +511,14 @@ BANKS.B15.ds = [{ q: L('Đọc thực đơn bữa trưa rồi trả lời.', 'Re
 
 /* ===== TRÒ CHƠI Ô CHỮ CHƯƠNG 3: đáp án viết IN HOA, KHÔNG DẤU, VIẾT LIỀN; hàng thứ i phải chứa chữ cái thứ i của từ khoá ===== */
 OCHU[3] = {
-  tuKhoa: 'VATLIEU', goiY: 'Chất hoặc hỗn hợp chất được con người dùng làm đầu vào để chế tạo sản phẩm, ví dụ kim loại, nhựa, gỗ (2 từ).',
+  tuKhoa: 'VẬTLIỆU', goiY: 'Chất hoặc hỗn hợp chất được con người dùng làm đầu vào để chế tạo sản phẩm, ví dụ kim loại, nhựa, gỗ (2 từ).',
   hang: [
-    ['VOISONG', 'Nung đá vôi thu được khí carbon dioxide và … (2 từ).'],
+    ['VÔISỐNG', 'Nung đá vôi thu được khí carbon dioxide và … (2 từ).'],
     ['CAOSU', 'Vật liệu đàn hồi tốt, dùng làm lốp xe (2 từ).'],
-    ['THUYTINH', 'Vật liệu trong suốt, giòn, dễ vỡ, làm cửa kính (2 từ).'],
-    ['LUONGTHUC', 'Gạo, ngô, khoai, sắn được gọi chung là … (2 từ).'],
+    ['THUỶTINH', 'Vật liệu trong suốt, giòn, dễ vỡ, làm cửa kính (2 từ).'],
+    ['LƯƠNGTHỰC', 'Gạo, ngô, khoai, sắn được gọi chung là … (2 từ).'],
     ['BIOGAS', 'Nhiên liệu khí sinh ra từ chất thải chăn nuôi.'],
     ['BAUXITE', 'Tên quặng dùng để sản xuất nhôm.'],
-    ['QUANG', 'Nguyên liệu khoáng sản chứa kim loại, được khai thác từ mỏ.']
+    ['QUẶNG', 'Nguyên liệu khoáng sản chứa kim loại, được khai thác từ mỏ.']
   ]
 };

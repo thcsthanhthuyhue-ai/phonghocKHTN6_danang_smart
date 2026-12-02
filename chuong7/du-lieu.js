@@ -444,14 +444,14 @@ Object.assign(BANKS.B36, { mt: [MT(['Ghép lớp với đặc điểm.', 'Match 
 Object.assign(BANKS.B38, { od: [OD(['Các bước tìm hiểu sinh vật ngoài thiên nhiên.', 'Field study steps.'], [['Chuẩn bị dụng cụ', 'Prepare tools'], ['Quan sát sinh vật', 'Observe'], ['Ghi chép, chụp ảnh', 'Record, photograph'], ['Phân loại bằng khoá lưỡng phân', 'Classify with a key'], ['Báo cáo kết quả', 'Report']])], mt: [MT(['Ghép dụng cụ với công dụng.', 'Match tool to use.'], [[['Kính lúp', 'Hand lens'], ['Xem chi tiết nhỏ', 'See small details']], [['Ống nhòm', 'Binoculars'], ['Xem chim ở xa', 'Distant birds']], [['Sổ ghi chép', 'Notebook'], ['Ghi đặc điểm', 'Record features']]])] });
 
 OCHU[7] = {
-  tuKhoa: 'SINHVAT', goiY: 'Tên gọi chung của vi khuẩn, nấm, thực vật, động vật… (2 từ).',
+  tuKhoa: 'SINHVẬT', goiY: 'Tên gọi chung của vi khuẩn, nấm, thực vật, động vật… (2 từ).',
   hang: [
     ['VIRUS', 'Dạng sống chưa có cấu tạo tế bào, gây bệnh cúm.'],
-    ['VIKHUAN', 'Sinh vật đơn bào, nhân sơ dùng làm sữa chua (2 từ).'],
-    ['NAMMEN', 'Nấm đơn bào dùng làm bánh mì (2 từ).'],
-    ['HATKIN', 'Nhóm thực vật có hoa, quả (2 từ).'],
-    ['DONGVAT', 'Giới sinh vật gồm cá, ếch, chim, thú (2 từ).'],
-    ['KHOALUONGPHAN', 'Công cụ chia sinh vật thành 2 nhóm ở mỗi bước (3 từ).'],
-    ['THANMEM', 'Nhóm động vật gồm ốc, mực, trai (2 từ).']
+    ['VIKHUẨN', 'Sinh vật đơn bào, nhân sơ dùng làm sữa chua (2 từ).'],
+    ['NẤMMEN', 'Nấm đơn bào dùng làm bánh mì (2 từ).'],
+    ['HẠTKÍN', 'Nhóm thực vật có hoa, quả (2 từ).'],
+    ['ĐỘNGVẬT', 'Giới sinh vật gồm cá, ếch, chim, thú (2 từ).'],
+    ['KHOÁLƯỠNGPHÂN', 'Công cụ chia sinh vật thành 2 nhóm ở mỗi bước (3 từ).'],
+    ['THÂNMỀM', 'Nhóm động vật gồm ốc, mực, trai (2 từ).']
   ]
 };

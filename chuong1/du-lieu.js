@@ -726,14 +726,14 @@ BANKS.B8.ds = [{ q: L('Đọc bảng theo dõi thân nhiệt rồi trả lời.'
 
 /* ===== TRÒ CHƠI Ô CHỮ CHƯƠNG 1: đáp án viết IN HOA, KHÔNG DẤU, VIẾT LIỀN; hàng thứ i phải chứa chữ cái thứ i của từ khoá ===== */
 OCHU[1] = {
-  tuKhoa: 'NHIETKE', goiY: 'Dụng cụ dùng để đo nhiệt độ.',
+  tuKhoa: 'NHIỆTKẾ', goiY: 'Dụng cụ dùng để đo nhiệt độ.',
   hang: [
-    ['CANDIENTU', 'Loại cân hiện số, thường dùng để cân chính xác khối lượng nhỏ (2 từ).'],
-    ['GIOIHANDO', 'Độ dài lớn nhất ghi trên thước gọi là … (3 từ).'],
-    ['GIAY', 'Đơn vị đo thời gian trong Hệ đơn vị đo lường hợp pháp của Việt Nam.'],
+    ['CÂNĐIỆNTỬ', 'Loại cân hiện số, thường dùng để cân chính xác khối lượng nhỏ (2 từ).'],
+    ['GIỚIHẠNĐO', 'Độ dài lớn nhất ghi trên thước gọi là … (3 từ).'],
+    ['GIÂY', 'Đơn vị đo thời gian trong Hệ đơn vị đo lường hợp pháp của Việt Nam.'],
     ['CELSIUS', 'Tên thang nhiệt độ có nhiệt độ của nước đá đang tan là 0 độ.'],
-    ['THUOCKEP', 'Dụng cụ dùng để đo đường kính ngoài của một ống nước nhỏ (2 từ).'],
-    ['KILOGAM', 'Đơn vị đo khối lượng trong Hệ đơn vị đo lường hợp pháp của Việt Nam.'],
-    ['MET', 'Đơn vị đo chiều dài trong Hệ đơn vị đo lường hợp pháp của Việt Nam.']
+    ['THƯỚCKẸP', 'Dụng cụ dùng để đo đường kính ngoài của một ống nước nhỏ (2 từ).'],
+    ['KILÔGAM', 'Đơn vị đo khối lượng trong Hệ đơn vị đo lường hợp pháp của Việt Nam.'],
+    ['MÉT', 'Đơn vị đo chiều dài trong Hệ đơn vị đo lường hợp pháp của Việt Nam.']
   ]
 };

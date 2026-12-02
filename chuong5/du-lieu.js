@@ -227,12 +227,12 @@ Object.assign(BANKS.B19, { mt: [MT(['Ghép thành phần với chức năng.', '
 Object.assign(BANKS.B20, { od: [OD(['Sắp xếp quá trình.', 'Order the process.'], [['Tế bào con mới hình thành, kích thước nhỏ', 'A small new cell forms'], ['Tế bào trao đổi chất, lớn dần', 'It grows by metabolism'], ['Đạt kích thước nhất định', 'Reaches a certain size'], ['Phân chia thành 2 tế bào con', 'Divides into 2']])], fl: [FL(['Sau n lần phân chia, từ 1 tế bào tạo ra 2 mũ ___ tế bào.', 'After n divisions, 1 cell gives 2 to the power ___.'], ['n', 'n'])], ms: [MS(['Ý nghĩa của sinh sản tế bào?', 'Significance of cell division?'], [['Cơ thể lớn lên', 'Body growth'], ['Thay tế bào chết', 'Replacing dead cells'], ['Lành vết thương', 'Healing wounds'], ['Làm cơ thể nhỏ lại', 'Shrinking the body']], [0, 1, 2])] });
 Object.assign(BANKS.B21, { od: [OD(['Các bước làm tiêu bản vảy hành.', 'Onion slide steps.'], [['Tách vảy hành, cắt ô vuông 7 – 8 mm', 'Cut a 7 – 8 mm square'], ['Lột lớp biểu bì', 'Peel the epidermis'], ['Đặt lên lam kính có giọt nước', 'Place on a wet slide'], ['Đậy lamen, thấm nước thừa', 'Coverslip, blot'], ['Quan sát 10x rồi 40x', 'Observe 10x then 40x']])], mt: [MT(['Ghép dụng cụ với công dụng.', 'Match tool to use.'], [[['Lamen', 'Coverslip'], ['Đậy lên mẫu vật', 'Covers the specimen']], [['Giấy thấm', 'Blotting paper'], ['Hút nước thừa', 'Absorbs excess water']], [['Kim mũi mác', 'Mounting needle'], ['Lột, tách mẫu', 'Peels the sample']], [['Đĩa petri', 'Petri dish'], ['Đựng trứng cá', 'Holds fish eggs']]])] });
 OCHU[5] = {
-  tuKhoa: 'TEBAO', goiY: 'Đơn vị cơ bản của sự sống (2 từ).',
+  tuKhoa: 'TẾBÀO', goiY: 'Đơn vị cơ bản của sự sống (2 từ).',
   hang: [
-    ['TEBAOCHAT', 'Nơi diễn ra hầu hết hoạt động sống của tế bào (3 từ).'],
-    ['MANGTEBAO', 'Thành phần bao bọc, kiểm soát các chất ra vào tế bào (3 từ).'],
-    ['THANHTEBAO', 'Lớp vỏ bảo vệ, tạo hình dạng cố định cho tế bào thực vật (3 từ).'],
-    ['HONGCAU', 'Tế bào máu hình đĩa lõm hai mặt (2 từ).'],
-    ['NHANSO', 'Loại tế bào chưa có màng nhân, ví dụ vi khuẩn (2 từ).']
+    ['TẾBÀOCHẤT', 'Nơi diễn ra hầu hết hoạt động sống của tế bào (3 từ).'],
+    ['MÀNGTẾBÀO', 'Thành phần bao bọc, kiểm soát các chất ra vào tế bào (3 từ).'],
+    ['THÀNHTẾBÀO', 'Lớp vỏ bảo vệ, tạo hình dạng cố định cho tế bào thực vật (3 từ).'],
+    ['HỒNGCẦU', 'Tế bào máu hình đĩa lõm hai mặt (2 từ).'],
+    ['NHÂNSƠ', 'Loại tế bào chưa có màng nhân, ví dụ vi khuẩn (2 từ).']
   ]
 };
