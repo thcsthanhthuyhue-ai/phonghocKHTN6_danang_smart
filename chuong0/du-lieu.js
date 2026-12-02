@@ -255,13 +255,13 @@ Object.assign(BANKS.B4, {
 
 /* ===== Ô CHỮ CHƯƠNG MỞ ĐẦU (đáp án IN HOA, không dấu; hàng i chứa chữ cái thứ i của từ khoá) ===== */
 OCHU[0] = {
-  tuKhoa: 'ANTOAN', goiY: 'Điều quan trọng nhất khi học trong phòng thực hành (2 từ).',
+  tuKhoa: 'ANTOÀN', goiY: 'Điều quan trọng nhất khi học trong phòng thực hành (2 từ).',
   hang: [
-    ['VATLI', 'Lĩnh vực nghiên cứu về vật chất, năng lượng, chuyển động (2 từ).'],
-    ['THIKINH', 'Bộ phận của kính hiển vi để mắt nhìn vào (2 từ).'],
-    ['THIENVANHOC', 'Lĩnh vực nghiên cứu bầu trời và các thiên thể (3 từ).'],
-    ['SINHHOC', 'Lĩnh vực nghiên cứu về vật sống (2 từ).'],
-    ['BANKINH', 'Nơi đặt tiêu bản trên kính hiển vi (2 từ).'],
-    ['OCNHO', 'Bộ phận chỉnh ảnh thật rõ nét (2 từ).']
+    ['VẬTLÍ', 'Lĩnh vực nghiên cứu về vật chất, năng lượng, chuyển động (2 từ).'],
+    ['THỊKÍNH', 'Bộ phận của kính hiển vi để mắt nhìn vào (2 từ).'],
+    ['THIÊNVĂNHỌC', 'Lĩnh vực nghiên cứu bầu trời và các thiên thể (3 từ).'],
+    ['SINHHỌC', 'Lĩnh vực nghiên cứu về vật sống (2 từ).'],
+    ['BÀNKÍNH', 'Nơi đặt tiêu bản trên kính hiển vi (2 từ).'],
+    ['ỐCNHỎ', 'Bộ phận chỉnh ảnh thật rõ nét (2 từ).']
   ]
 };

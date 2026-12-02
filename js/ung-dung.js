@@ -73,7 +73,7 @@ async function cityStart(mode, topic) {
     if (!info.name || !info.sbd || !info.lop || !info.truong) return feedback($('#sFb'), 'bad', ui('fillAll'));
     if (mode === 'test' && !$('#sAgree').checked) return feedback($('#sFb'), 'bad', ui('mustAgree'));
     if (!pick) return feedback($('#sFb'), 'bad', 'Em hãy chọn một đề.');
-    if (mode === 'test') { const loi = await MDT.kiem(free ? null : chosen, $('#sMa').value); if (loi) return feedback($('#sFb'), 'bad', loi); }
+    if (mode === 'test') { const k = await MDT.kiem(free ? null : chosen, $('#sMa').value, roster, info.lop); if (k.loi) return feedback($('#sFb'), 'bad', k.loi); info.khongTinh = !k.chinhThuc; }
     let cfg = null;
     if (/^EX_/.test(pick)) {
       const e = exams.find(x => 'EX_' + x._id === pick) || preset; feedback($('#sFb'), 'info', '⏳ Đang tải đề…');
@@ -422,7 +422,7 @@ async function openStart(mode, topic) {
     if (!info.free && !chosen) return feedback($('#sFb'), 'bad', ui('pickFromList'));
     if (!info.name || !info.sbd || !info.lop || !info.truong) return feedback($('#sFb'), 'bad', ui('fillAll'));
     if (mode === 'test' && !$('#sAgree').checked) return feedback($('#sFb'), 'bad', ui('mustAgree'));
-    if (mode === 'test') { const loi = await MDT.kiem(info.free ? null : chosen, $('#sMa').value); if (loi) return feedback($('#sFb'), 'bad', loi); }
+    if (mode === 'test') { const k = await MDT.kiem(info.free ? null : chosen, $('#sMa').value, roster, info.lop); if (k.loi) return feedback($('#sFb'), 'bad', k.loi); info.khongTinh = !k.chinhThuc; }
     closeModal('startBox'); startExam(mode, $('#sTopic').value, info);
   };
 }
@@ -708,7 +708,7 @@ async function submitExam(why) {
   const g = grade(EX), now = new Date();
   const rec = {
     id: 'R' + now.getTime().toString(36) + Math.random().toString(36).slice(2, 7), mode: EX.mode, topic: EX.topic, topicName: topicName(EX.topic, 'vi'), lang: EX.lang,
-    name: EX.info.name, sbd: EX.info.sbd, lop: EX.info.lop, truong: EX.info.truong, free: !!EX.info.free,
+    name: EX.info.name, sbd: EX.info.sbd, lop: EX.info.lop, truong: EX.info.truong, free: !!EX.info.free, khongTinh: !!EX.info.khongTinh,
     score: g.score, score10: g.score10, p1: g.p1, p2: g.p2, p3: g.p3, dur: Math.round((now.getTime() - EX.t0) / 1000),
     startAt: EX.startAt, submitAt: now.toISOString(), warns: EX.warns || 0, auto: why || '',
     schoolId: EX.info.schoolId || '', examSchool: (EX.cfg && EX.cfg.examSchool) || (/^EX_/.test(EX.topic) ? '' : 'APP'), examOwner: (EX.cfg && EX.cfg.examOwner) || '', examId: (EX.cfg && EX.cfg.examId) || '', enPts: EX.enPts || 0, show: EX.cfg ? !!EX.cfg.show : undefined,
@@ -760,9 +760,9 @@ function confetti(big) {
 }
 /* ================== VỊ THỨ (theo điểm, rồi theo thời gian làm bài) ================== */
 async function boardRows(topic, mode) {
-  let rows = store.get(LS_RES, []).filter(r => r.topic === topic && r.mode === mode).map(r => ({ key: r.key || norm(r.name) + '|' + norm(r.sbd), score: r.score, dur: r.dur, lop: r.lop, truong: r.truong, id: r.id }));
+  let rows = store.get(LS_RES, []).filter(r => r.topic === topic && r.mode === mode && !r.khongTinh).map(r => ({ key: r.key || norm(r.name) + '|' + norm(r.sbd), score: r.score, dur: r.dur, lop: r.lop, truong: r.truong, id: r.id }));
   let server = false;
-  try { const s = await NET.board(topic, mode); if (s) { server = true; const ids = new Set(s.map(x => x.id)); rows = s.concat(rows.filter(r => !ids.has(r.id))); } } catch (_) {}
+  try { const s = await NET.board(topic, mode); if (s) { server = true; const ids = new Set(s.map(x => x.id)); rows = s.filter(x => !x.khongTinh).concat(rows.filter(r => !ids.has(r.id))); } } catch (_) {}
   return { rows, server };
 }
 async function computeRank(rec) {
@@ -777,7 +777,7 @@ async function computeRank(rec) {
 }
 function showResult(rec, g, sent) {
   const canReview = rec.mode === 'practice' || (rec.show !== undefined ? rec.show : SET.showAnswers), ch = cheer(rec);
-  let h = `<div class="pb">${rec.auto === 'away' ? `<div class="fb show bad">⛔ ${ui('autoSubmitted', { g: SET.graceSec })}</div>` : rec.auto === 'time' ? `<div class="fb show info">⏰ ${ui('timeUp')}</div>` : ''}
+  let h = `<div class="pb">${rec.khongTinh ? `<div class="fb show bad">🔑 Bài làm <b>tự do</b> (không nhập mã làm bài của lớp): <b>KHÔNG được tính điểm</b>. Điểm dưới đây chỉ để em tự đánh giá.</div>` : ''}${rec.auto === 'away' ? `<div class="fb show bad">⛔ ${ui('autoSubmitted', { g: SET.graceSec })}</div>` : rec.auto === 'time' ? `<div class="fb show info">⏰ ${ui('timeUp')}</div>` : ''}
     ${ch.html}
     <div class="scorebox"><div>${ui('scale10')}<b class="big10">${num1(g.score10)}</b>/ 10</div><div>${ui('total')}<b>${num2(g.score)}</b>/ ${num2(g.max).replace(/([,.]\d*?)0+$/, '$1').replace(/[,.]$/, '')}</div><div>I<b>${num2(g.p1)}</b>/ ${num2(g.m1).replace(/([,.]\d*?)0+$/, '$1').replace(/[,.]$/, '')}</div><div>II<b>${num2(g.p2)}</b>/ ${num2(g.m2).replace(/([,.]\d*?)0+$/, '$1').replace(/[,.]$/, '')}</div><div>III<b>${num2(g.p3)}</b>/ ${num2(g.m3).replace(/([,.]\d*?)0+$/, '$1').replace(/[,.]$/, '')}</div></div>
     ${g.bn ? `<div class="fb show info">🧩 ${ui('extraRes', { k: g.bo, n: g.bn })}</div>` : ''}
@@ -964,7 +964,7 @@ function renderAdmin(tab) {
     <div class="row"><button class="btn main" id="aXlsx">⬇ Kết xuất Excel</button><button class="btn" id="aPull">☁️ Lấy kết quả từ máy chủ</button><button class="btn ghost" id="aDelSel">🗑 Xoá đã chọn</button><button class="btn ghost" id="aDelAll">🗑 Xoá tất cả (theo bộ lọc)</button></div>
     <div id="aStat" class="note"></div><div class="adm-wrap"><table class="adm-table" id="aTbl"></table></div></div>
   <div class="adm-sec" id="adm-ros"><p>Cột: <b>STT, Họ và tên, Số báo danh, Lớp, Trường</b>. Tải file mẫu → điền → tải lên (.xlsx hoặc .csv). Danh sách được dùng để học sinh gõ vài chữ của họ tên và chọn tên mình.</p>
-    <div class="row"><button class="btn" id="rTpl">⬇ Tải file mẫu (Excel)</button><label class="btn main">⬆ Tải danh sách lên<input type="file" id="rFile" accept=".xlsx,.csv" hidden></label><button class="btn" id="rExp">⬇ Tình trạng làm bài</button><button class="btn ghost" id="rClr">Xoá danh sách</button><button class="btn warm" id="rMdt">🔑 Mã dự thi</button></div>
+    <div class="row"><button class="btn" id="rTpl">⬇ Tải file mẫu (Excel)</button><label class="btn main">⬆ Tải danh sách lên<input type="file" id="rFile" accept=".xlsx,.csv" hidden></label><button class="btn" id="rExp">⬇ Tình trạng làm bài</button><button class="btn ghost" id="rClr">Xoá danh sách</button><button class="btn warm" id="rMdt">🔑 Mã làm bài theo lớp</button></div>
     <div class="fb" id="rFb"></div><div class="adm-wrap"><table class="adm-table" id="rTbl"></table></div></div>
   <div class="adm-sec" id="adm-set">
     <datalist id="mins"><option value="15"><option value="20"><option value="30"><option value="40"><option value="45"><option value="60"><option value="90"></datalist>
@@ -974,7 +974,6 @@ function renderAdmin(tab) {
     <label>Thời gian cho phép rời màn hình trước khi tự thu bài (giây)<input type="number" id="cGrace" min="3" max="60" value="${SET.graceSec}"></label>
     <label>Nguồn đề cho học sinh<select id="cSrc"><option value="both" ${SET.source === 'both' ? 'selected' : ''}>Cả đề của phần mềm và đề của giáo viên</option><option value="app" ${SET.source === 'app' ? 'selected' : ''}>Chỉ đề của phần mềm</option><option value="gv" ${SET.source === 'gv' ? 'selected' : ''}>Chỉ đề của giáo viên (đề Word đã tải lên)</option></select></label></div>
     <label class="chk"><input type="checkbox" id="cShow" ${SET.showAnswers ? 'checked' : ''}> Cho học sinh xem <b>đáp án và lời giải</b> sau khi nộp bài kiểm tra</label>
-    <label class="chk"><input type="checkbox" id="cMdt" ${SET.maDuThi ? 'checked' : ''}> 🔑 <b>Bắt buộc mã dự thi</b> khi làm bài Kiểm tra (học sinh chưa được cấp mã, kể cả thí sinh tự do, không vào thi được)</label>
     <label class="chk"><input type="checkbox" id="cFull" ${SET.fullscreen ? 'checked' : ''}> Yêu cầu làm bài ở <b>chế độ toàn màn hình</b> (máy tính, Android); thoát toàn màn hình bị tính là rời màn hình</label>
     <div class="row"><button class="btn main" id="cSave">💾 Lưu cài đặt</button></div><p class="note">Nếu đã kết nối máy chủ, cài đặt được gửi lên để <b>mọi máy học sinh</b> dùng chung. Có thể gắn sẵn vào file HTML ở thẻ ☁️.</p><div class="fb" id="cFb"></div></div>
   <div class="adm-sec" id="adm-gv">
@@ -1008,10 +1007,10 @@ function renderAdmin(tab) {
   boLocGan('aF', ADM.f, () => { ADM.sel.clear(); draw(); });
   /* --- kết quả --- */
   const draw = () => {
-    const a = filtered();
-    $('#aStat').textContent = a.length ? `${a.length} bài · Trung bình ${vn2(a.reduce((s, r) => s + r.score, 0) / a.length)}/7 · Cao nhất ${vn2(Math.max(...a.map(r => r.score)))} · Thấp nhất ${vn2(Math.min(...a.map(r => r.score)))} · Bị thu tự động: ${a.filter(r => r.auto === 'away').length}` : 'Chưa có kết quả.';
+    const a = filtered(), t = a.filter(r => !r.khongTinh);
+    $('#aStat').textContent = a.length ? `${a.length} bài${a.length > t.length ? ' (' + (a.length - t.length) + ' bài tự do không tính điểm)' : ''} · ` + (t.length ? `Trung bình ${vn2(t.reduce((s, r) => s + r.score, 0) / t.length)}/7 · Cao nhất ${vn2(Math.max(...t.map(r => r.score)))} · Thấp nhất ${vn2(Math.min(...t.map(r => r.score)))}` : 'Không có bài tính điểm') + ` · Bị thu tự động: ${a.filter(r => r.auto === 'away').length}` : 'Chưa có kết quả.';
     $('#aTbl').innerHTML = `<thead><tr><th><input type="checkbox" id="aAll"></th><th>STT</th><th>Họ và tên</th><th>SBD</th><th>Lớp</th><th>Trường</th><th>Chủ đề</th><th>Chế độ</th><th>Ngôn ngữ</th><th>Điểm /7</th><th>Thang 10</th><th>Thời gian làm</th><th>Thời điểm nộp</th><th>Cảnh báo</th><th>Ghi chú</th><th>Xem</th></tr></thead><tbody>` +
-      a.map((r, i) => `<tr><td><input type="checkbox" data-id="${r.id}" ${ADM.sel.has(r.id) ? 'checked' : ''}></td><td>${i + 1}</td><td class="l">${esc(r.name)}</td><td>${esc(r.sbd)}</td><td>${esc(r.lop)}</td><td>${esc(r.truong)}</td><td>${esc(r.topicName)}</td><td>${MODE_VI[r.mode] || ''}</td><td>${LANG_VI[r.lang] || ''}</td><td><b>${r.mode === 'card' ? r.score + '/' + r.max + ' câu' : vn2(r.score)}</b></td><td><b>${vn1(r.score10)}</b></td><td>${fmtDur(r.dur)}</td><td>${fmtStamp(r.submitAt)}</td><td>${r.warns || 0}</td><td>${r.auto === 'away' ? '<b class="rv-no">Tự thu bài (rời màn hình)</b>' : r.auto === 'time' ? 'Hết giờ' : ''}</td><td><button class="btn ghost sm" data-v="${r.id}">👁</button></td></tr>`).join('') + '</tbody>';
+      a.map((r, i) => `<tr><td><input type="checkbox" data-id="${r.id}" ${ADM.sel.has(r.id) ? 'checked' : ''}></td><td>${i + 1}</td><td class="l">${esc(r.name)}</td><td>${esc(r.sbd)}</td><td>${esc(r.lop)}</td><td>${esc(r.truong)}</td><td>${esc(r.topicName)}</td><td>${MODE_VI[r.mode] || ''}</td><td>${LANG_VI[r.lang] || ''}</td><td><b>${r.mode === 'card' ? r.score + '/' + r.max + ' câu' : vn2(r.score)}</b></td><td><b>${vn1(r.score10)}</b></td><td>${fmtDur(r.dur)}</td><td>${fmtStamp(r.submitAt)}</td><td>${r.warns || 0}</td><td>${r.khongTinh ? '<b class="rv-no">' + MDT.NHAN + '</b> ' : ''}${r.auto === 'away' ? '<b class="rv-no">Tự thu bài (rời màn hình)</b>' : r.auto === 'time' ? 'Hết giờ' : ''}</td><td><button class="btn ghost sm" data-v="${r.id}">👁</button></td></tr>`).join('') + '</tbody>';
     $$('#aTbl tbody input').forEach(c => c.onchange = () => c.checked ? ADM.sel.add(c.dataset.id) : ADM.sel.delete(c.dataset.id));
     $('#aAll').onchange = e => { a.forEach(r => e.target.checked ? ADM.sel.add(r.id) : ADM.sel.delete(r.id)); draw(); };
     $$('#aTbl [data-v]').forEach(b => b.onclick = () => { const r = all.find(x => x.id === b.dataset.v) || store.get(LS_RES, []).find(x => x.id === b.dataset.v); if (r.mode === 'card') return modal('rvBox', '🪪 ' + esc(r.name) + ' – ' + r.score + '/' + r.max + ' câu đúng', `<p>Phiên: <b>${esc(r.topicName)}</b> · Thẻ số ${r.card}</p><p class="mono">Bài làm: ${String(r.answers).split('').map((c, i) => `<span class="${c === r.keyStr[i] ? 'rv-ok' : 'rv-no'}">${c}</span>`).join(' ')}</p><p class="mono">Đáp án: ${r.keyStr.split('').join(' ')}</p><p>Điểm thang 10: <b>${vn1(r.score10)}</b></p>`, `<button class="btn main" onclick="closeModal('rvBox')">Đóng</button>`);
@@ -1025,7 +1024,7 @@ function renderAdmin(tab) {
       sub: [`Sắp xếp: ${$('#aSort').selectedOptions[0].textContent} · Kết xuất lúc ${fmtStamp(now.toISOString())}`],
       head: ['STT', 'Họ và tên', 'Số báo danh', 'Lớp', 'Trường', 'Chủ đề', 'Chế độ', 'Ngôn ngữ', 'Phần I (/3)', 'Phần II (/2,5)', 'Phần III (/1,5)', 'Điểm (/7)', 'Quy đổi thang 10', 'Thời gian làm bài', 'Thời điểm bắt đầu', 'Thời điểm nộp bài', 'Số lần cảnh báo', 'Ghi chú'],
       widths: [6, 26, 13, 8, 22, 26, 11, 11, 10, 11, 11, 10, 11, 18, 26, 26, 10, 26],
-      rows: a.map((r, i) => [i + 1, r.name, r.sbd, r.lop, r.truong, r.topicName, MODE_VI[r.mode] || '', LANG_VI[r.lang] || '', r2(r.p1), r2(r.p2), r2(r.p3), r2(r.score), r1(r.score10), fmtDur(r.dur), fmtStamp(r.startAt), fmtStamp(r.submitAt), r.warns || 0, r.auto === 'away' ? 'Tự động thu bài do rời màn hình' : r.auto === 'time' ? 'Hết giờ' : ''])
+      rows: a.map((r, i) => [i + 1, r.name, r.sbd, r.lop, r.truong, r.topicName, MODE_VI[r.mode] || '', LANG_VI[r.lang] || '', r2(r.p1), r2(r.p2), r2(r.p3), r2(r.score), r1(r.score10), fmtDur(r.dur), fmtStamp(r.startAt), fmtStamp(r.submitAt), r.warns || 0, [r.khongTinh ? MDT.NHAN : '', r.auto === 'away' ? 'Tự động thu bài do rời màn hình' : r.auto === 'time' ? 'Hết giờ' : ''].filter(Boolean).join('; ')])
     }), `KetQua_KHTN6_${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}_${pad2(now.getHours())}${pad2(now.getMinutes())}.xlsx`);
   };
   $('#aPull').onclick = async () => {
@@ -1068,13 +1067,13 @@ function renderAdmin(tab) {
     download(buildXlsx({ name: 'TinhTrang', title: 'TÌNH TRẠNG LÀM BÀI KIỂM TRA', head: ['STT', 'Họ và tên', 'SBD', 'Lớp', 'Trường', ...ALLT().map(t => t.name.vi + ' (cao nhất /7)')], widths: [6, 26, 12, 8, 22, ...ALLT().map(() => 16)],
       rows: r.map((s, i) => [s.stt || i + 1, s.name, s.sbd, s.lop, s.truong, ...ALLT().map(t => { const m = res.filter(x => x.topic === t.id && norm(x.sbd) === norm(s.sbd)); return m.length ? r2(Math.max(...m.map(x => x.score))) : 'Chưa làm'; })]) }), 'TinhTrang_KHTN6.xlsx'); };
   $('#rMdt').onclick = async () => { const r = store.get(LS_ROSTER, []); if (!r.length) return toast('Chưa có danh sách học sinh');
-    if (!await requireSuper('Tạo / xoá mã dự thi cho học sinh.')) return;
+    if (!await requireSuper('Tạo / xoá mã làm bài theo lớp.')) return;
     MDT.moQuanLy(r, async list => { store.set(LS_ROSTER, list); if (NET.kind() !== 'local') await NET.setShared('roster', list); drawRos(); }); };
   $('#rClr').onclick = async () => { if (await requireSuper('Xoá danh sách học sinh trên máy này (không xoá kết quả).')) { store.set(LS_ROSTER, []); drawRos(); toast('✔ Đã xoá danh sách'); } };
   /* --- cài đặt --- */
   $('#cSave').onclick = async () => {
     if (!await requireSuper(`Lưu cài đặt: kiểm tra <b>${+$('#cMin').value} phút</b>, luyện tập <b>${+$('#cPMin').value} phút</b>, rời màn hình ${+$('#cGrace').value} giây…`)) return;
-    SET = { testMinutes: clamp(+$('#cMin').value || 45, 5, 180), practiceMinutes: clamp(+$('#cPMin').value || 45, 5, 180), graceSec: clamp(+$('#cGrace').value || 6, 3, 60), showAnswers: $('#cShow').checked, fullscreen: $('#cFull').checked, source: $('#cSrc').value, maDuThi: $('#cMdt').checked };
+    SET = { testMinutes: clamp(+$('#cMin').value || 45, 5, 180), practiceMinutes: clamp(+$('#cPMin').value || 45, 5, 180), graceSec: clamp(+$('#cGrace').value || 6, 3, 60), showAnswers: $('#cShow').checked, fullscreen: $('#cFull').checked, source: $('#cSrc').value };
     store.set(LS_SET, SET); let msg = '✔ Đã lưu cài đặt trên máy này.';
     if (NET.kind() !== 'local') { try { await NET.setShared('settings', SET); msg += ' Đã gửi lên máy chủ.'; } catch (e) { msg += ' ⚠️ Chưa gửi lên máy chủ: ' + esc(e.message); } }
     feedback($('#cFb'), 'good', msg);

@@ -176,12 +176,12 @@ Object.assign(BANKS.B23, { od: [OD(['Sắp xếp từ nhỏ đến lớn.', 'Ord
 Object.assign(BANKS.B24, { od: [OD(['Các bước làm tiêu bản nước ao.', 'Pond slide steps.'], [['Lấy giọt nước có váng xanh', 'Take scum water'], ['Nhỏ lên lam kính', 'Drop on slide'], ['Đậy lamen', 'Add coverslip'], ['Thấm nước thừa', 'Blot'], ['Quan sát 10x rồi 40x', 'Observe 10x then 40x']])], mt: [MT(['Ghép sinh vật với cách di chuyển.', 'Match organism to movement.'], [[['Trùng roi', 'Euglena'], ['Roi', 'Flagellum']], [['Trùng giày', 'Paramecium'], ['Lông bơi', 'Cilia']], [['Trùng biến hình', 'Amoeba'], ['Chân giả', 'Pseudopods']]])] });
 
 OCHU[6] = {
-  tuKhoa: 'COTHE', goiY: 'Cấp độ tổ chức cao nhất của sinh vật (2 từ).',
+  tuKhoa: 'CƠTHỂ', goiY: 'Cấp độ tổ chức cao nhất của sinh vật (2 từ).',
   hang: [
-    ['COQUAN', 'Nhiều mô cùng thực hiện một chức năng tạo thành… (2 từ).'],
-    ['DONBAO', 'Cơ thể chỉ gồm một tế bào (2 từ).'],
-    ['TIEUHOA', 'Hệ cơ quan gồm miệng, dạ dày, ruột (2 từ).'],
-    ['HECHOI', 'Hệ gồm thân, lá, hoa, quả của cây (2 từ).'],
-    ['TEBAO', 'Đơn vị cấu trúc nhỏ nhất của cơ thể đa bào (2 từ).']
+    ['CƠQUAN', 'Nhiều mô cùng thực hiện một chức năng tạo thành… (2 từ).'],
+    ['ĐƠNBÀO', 'Cơ thể chỉ gồm một tế bào (2 từ).'],
+    ['TIÊUHOÁ', 'Hệ cơ quan gồm miệng, dạ dày, ruột (2 từ).'],
+    ['HỆCHỒI', 'Hệ gồm thân, lá, hoa, quả của cây (2 từ).'],
+    ['TẾBÀO', 'Đơn vị cấu trúc nhỏ nhất của cơ thể đa bào (2 từ).']
   ]
 };

@@ -1,7 +1,7 @@
 # Phòng học đa năng KHTN 6
 
 © 2026 Bản quyền thuộc nhóm tác giả Trương Khôi Nguyên & Hồ Đức Thắng.
-Phê duyệt nội dung: NGƯT. ThS. Lê Thanh Sơn (Vật lí), NGƯT. ThS. Nguyễn Thị Ánh Hà (Vật lí), ThS. Nguyễn Văn Cần (Vật lí), ThS. Huỳnh Thị Thanh Hương (Sinh học), ThS. Phạm Văn Giáp (Sinh học), Cử nhân Nguyễn Thịnh (Sinh học), ThS. Trần Thị Diệm Thùy (Hóa học).
+Phê duyệt nội dung: NGƯT. ThS. Lê Thanh Sơn (Vật lí), NGƯT. ThS. Nguyễn Thị Ánh Hà (Vật lí), ThS. Nguyễn Văn Cần (Vật lí), ThS. Huỳnh Thị Thanh Hương (Sinh học), Cử nhân Phạm Văn Giáp (Sinh học), Cử nhân Nguyễn Thịnh (Sinh học), ThS. Trần Thị Diệm Thùy (Hóa học).
 Phê duyệt ngôn ngữ: ThS. Dương Thị Thu Hằng (Tiếng Anh), ThS. Nguyễn Văn Cần (Tiếng Pháp).
 Trường THCS Thanh Thủy – Thành phố Huế
 
@@ -22,7 +22,7 @@ Sau 1–2 phút, trang GitHub Pages tự cập nhật.
 | `chuong1/bai5.html` … | **Phòng thí nghiệm ảo** của từng bài (mỗi bài một file) | ✅ |
 | `css/app.css` | Màu sắc, kiểu chữ | Khi cần |
 | `css/ptn-chung.css`, `js/ptn-chung.js` | Bộ "khối lắp ghép" dùng chung cho phòng thí nghiệm ảo: kính hiển vi/kính lúp ảo, khám phá hình, sắp xếp, phân loại, ghép đôi, khoá lưỡng phân, đồ thị | Ít khi |
-| `js/ma-du-thi.js` | **Mã dự thi** chống thi hộ (tạo mã, in phiếu, kiểm tra khi vào thi) | Người lập trình |
+| `js/ma-du-thi.js` | **Mã làm bài theo lớp** chống thi hộ (tạo mã, in phiếu, kiểm tra khi vào thi) | Người lập trình |
 | `js/thu-vien.js`, `js/tim-kiem.js`, `js/de-giao-vien.js`, `js/lop-tuong-tac.js`, `js/thanh-pho.js`, `js/ung-dung.js` | Mã chương trình | Người lập trình |
 | `lib/` | Bộ đọc PDF (pdf.js) | Không sửa |
 | `manifest.webmanifest`, `sw.js`, `icon-*.png` | Cài app "Chấm thẻ" trên điện thoại | Không sửa |
@@ -80,12 +80,15 @@ Nháy đúp `index.html` là chạy (không cần mạng, trừ chế độ thà
 | `chuong6` | VI. Từ tế bào đến cơ thể | 22 – 24 |
 | `chuong7` | VII. Đa dạng thế giới sống (bài thực hành gộp với bài lí thuyết) | 25–26, 27–28, 29, 30–31, 32–33, 34–35, 36–37, 38–39 |
 
-## Mã dự thi – chống thi hộ
+## Mã làm bài theo lớp – chống thi hộ
 
-1. 🔐 Quản trị → **Danh sách HS** → **🔑 Mã dự thi** (chế độ thành phố: thẻ danh sách học sinh của trường → 🔑 Mã dự thi).
-2. Tích chọn lớp → **Tạo mã** → **tải Excel** hoặc **in phiếu** ngay (phần mềm chỉ lưu dạng mã hoá SHA-256, không xem lại được mã gốc).
-3. Phát phiếu riêng cho từng em trước giờ kiểm tra. Em đã có mã phải nhập đúng mới vào được bài **Kiểm tra** (Luyện tập không cần mã).
-4. Muốn bắt buộc mọi học sinh phải có mã (kể cả thí sinh tự do): bật **🔑 Bắt buộc mã dự thi** trong Cài đặt.
+1. 🔐 Quản trị → **Danh sách HS** → **🔑 Mã làm bài theo lớp** (chế độ thành phố: thẻ danh sách học sinh của trường → 🔑 Mã làm bài theo lớp).
+2. Tích chọn lớp → **Tạo mã**: **mỗi lớp một mã** 6 kí tự → **tải Excel** hoặc **in phiếu** ngay (phần mềm chỉ lưu dạng mã hoá SHA-256, không xem lại được mã gốc).
+3. Thông báo mã cho cả lớp ngay trước giờ kiểm tra. Khi vào bài **Kiểm tra**:
+   - nhập **đúng mã** của lớp → bài được **tính điểm**;
+   - **không nhập mã** → vẫn làm được nhưng là **bài tự do, không tính điểm** (ghi chú “Tự do – không tính điểm” trong bảng kết quả, Excel; không tính vào điểm trung bình, vị thứ);
+   - nhập **sai mã** → báo sai để nhập lại.
+4. Lớp chưa tạo mã thì làm bài và tính điểm như bình thường. Luyện tập không cần mã.
 
 ## Sửa phần mềm theo hướng "không cần học lập trình"
 

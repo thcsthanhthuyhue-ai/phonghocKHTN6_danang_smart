@@ -134,13 +134,13 @@ Object.assign(BANKS.B17, {
   cl: [CL(['Dùng cách tách nào?', 'Which method?'], [['Lọc', 'Filtering'], ['Cô cạn', 'Evaporation'], ['Chiết', 'Funnel']], [[['Lọc nước giếng', 'Filtering well water'], 0], [['Tách bã chè', 'Removing tea leaves'], 0], [['Làm muối', 'Making salt'], 1], [['Tách dầu tràn', 'Removing spilled oil'], 2]])]
 });
 OCHU[4] = {
-  tuKhoa: 'HONHOP', goiY: 'Vật chất gồm hai hay nhiều chất trộn lẫn với nhau (2 từ).',
+  tuKhoa: 'HỖNHỢP', goiY: 'Vật chất gồm hai hay nhiều chất trộn lẫn với nhau (2 từ).',
   hang: [
-    ['HUYENPHU', 'Hỗn hợp có hạt chất rắn lơ lửng trong chất lỏng (2 từ).'],
-    ['COCAN', 'Cách tách muối ra khỏi nước muối (2 từ).'],
-    ['NHUTUONG', 'Hỗn hợp có giọt chất lỏng phân tán trong chất lỏng khác (2 từ).'],
-    ['CHATTINHKHIET', 'Chất chỉ chứa một chất duy nhất (3 từ).'],
-    ['LOC', 'Cách tách cát ra khỏi nước.'],
-    ['PHEUCHIET', 'Dụng cụ dùng để chiết hai chất lỏng không tan vào nhau (2 từ).']
+    ['HUYỀNPHÙ', 'Hỗn hợp có hạt chất rắn lơ lửng trong chất lỏng (2 từ).'],
+    ['CÔCẠN', 'Cách tách muối ra khỏi nước muối (2 từ).'],
+    ['NHŨTƯƠNG', 'Hỗn hợp có giọt chất lỏng phân tán trong chất lỏng khác (2 từ).'],
+    ['CHẤTTINHKHIẾT', 'Chất chỉ chứa một chất duy nhất (3 từ).'],
+    ['LỌC', 'Cách tách cát ra khỏi nước.'],
+    ['PHỄUCHIẾT', 'Dụng cụ dùng để chiết hai chất lỏng không tan vào nhau (2 từ).']
   ]
 };
