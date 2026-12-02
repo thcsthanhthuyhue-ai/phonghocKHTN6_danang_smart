@@ -1,4 +1,4 @@
-# Phòng đo lường ảo KHTN 6 – Chương I (chế độ thành phố)
+# Phòng đo lường ảo KHTN 6 – Chương I 
 
 © 2026 Trương Khôi Nguyên & Hồ Đức Thắng – Phê duyệt chuyên môn: Thạc sĩ Nguyễn Văn Cần – Trường THCS Thanh Thủy – Thành phố Huế
 
