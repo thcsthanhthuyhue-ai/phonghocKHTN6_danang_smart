@@ -476,7 +476,7 @@ const SMP = {
     let s = `<rect width="640" height="320" fill="${how === 'frz' ? '#e1f5fe' : how === 'cool' ? '#e8f5e9' : how === 'dry' ? '#fff8e1' : '#fff3e0'}"/><ellipse cx="320" cy="240" rx="200" ry="40" fill="#eceff1" stroke="#90a4ae" stroke-width="3"/>`;
     const base = { meat: '#e57373', veg: '#66bb6a', rice: '#fafafa' }[food], spoil = { meat: '#8d6e63', veg: '#827717', rice: '#c5e1a5' }[food];
     s += `<ellipse cx="320" cy="215" rx="130" ry="45" fill="${ok ? base : spoil}" stroke="#757575" stroke-width="2"/>`;
-    if (!ok) { for (let i = 0; i < 25 * rot + 5; i++) s += `<circle cx="${220 + (i * 53) % 200}" cy="${190 + (i * 31) % 50}" r="${3 + (i % 4)}" fill="#33691e" opacity=".55"/>`; s += `<text x="470" y="100" font-size="38">🦠</text><text x="140" y="100" font-size="30">🪰</text>`; }
+    if (!ok) { for (let i = 0; i < 25 * rot + 5; i++) s += `<circle cx="${220 + (i * 53) % 200}" cy="${190 + (i * 31) % 50}" r="${3 + (i % 4)}" fill="#33691e" opacity=".55"/>`; s += `<text x="430" y="100" font-size="18" font-weight="700" fill="#33691e">vi khuẩn, nấm mốc</text><text x="140" y="100" font-size="30">🪰</text>`; }
     if (how === 'frz') s += `<text x="560" y="60" font-size="30">❄️</text>`;
     s += `<text x="320" y="300" font-size="18" text-anchor="middle" font-weight="700" fill="${ok ? '#1b5e20' : '#b71c1c'}">${ok ? '✔ Còn dùng được' : '✘ Đã hỏng, ôi thiu – không được ăn!'}</text>`;
     svg.innerHTML = s;

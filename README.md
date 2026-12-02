@@ -79,6 +79,9 @@ Nháy đúp `index.html` là chạy (không cần mạng, trừ chế độ thà
 | `chuong5` | V. Tế bào | 18 – 21 |
 | `chuong6` | VI. Từ tế bào đến cơ thể | 22 – 24 |
 | `chuong7` | VII. Đa dạng thế giới sống (bài thực hành gộp với bài lí thuyết) | 25–26, 27–28, 29, 30–31, 32–33, 34–35, 36–37, 38–39 |
+| `chuong8` | VIII. Lực trong đời sống | 40 – 45 |
+| `chuong9` | IX. Năng lượng | 46 – 51 |
+| `chuong10` | X. Trái Đất và bầu trời | 52 – 55 |
 
 ## Mã làm bài theo lớp – chống thi hộ
 
@@ -100,3 +103,10 @@ sortGame($('#g1'), [{ t: '🐸 Ếch', bin: 1 }, /* thêm: */ { t: '🐢 Rùa', 
 
 Câu hỏi trong `du-lieu.js` viết theo mẫu `MC(mức, [câu hỏi Việt, English], [[đáp án đúng], [sai], [sai], [sai]], [giải thích])`.
 Giáo viên có thể mô tả ý tưởng bằng lời cho trợ lí AI (ví dụ: "thêm 1 câu hỏi Vận dụng về vi khuẩn làm sữa chua"), dán đoạn mã nhận được vào đúng chỗ, chạy thử bằng cách nháy đúp `index.html`, kiểm tra nội dung đúng SGK rồi mới đưa lên GitHub.
+
+## Lỗi „RESOURCE_EXHAUSTED" (máy chủ hết lượt miễn phí)
+
+Gói Firebase miễn phí (Spark) cho **50 000 lượt đọc / 20 000 lượt ghi mỗi ngày**. Khi hết, máy chủ trả về `RESOURCE_EXHAUSTED` đến khoảng **15 giờ chiều (giờ Việt Nam)** hôm sau mới cấp lại.
+
+Phần mềm đã giảm số lượt đọc: danh sách trường lưu sẵn trên máy 12 giờ (đọc 1 tài liệu `config/schools` thay vì cả bộ sưu tập), bảng xếp hạng chỉ đọc đúng bài/chế độ và lưu tạm 10 phút, máy chiếu – máy quét chỉ hỏi máy chủ khi đang mở.
+Khi hết hạn mức, học sinh **vẫn luyện tập được** (tự chuyển sang „Thí sinh tự do", dùng câu hỏi có sẵn). Dùng cho nhiều trường cùng lúc thì nên chuyển dự án Firebase sang gói **Blaze** (trả theo mức dùng, có hạn mức miễn phí như cũ).

@@ -9,7 +9,7 @@ themChuong({
   kiemTra: { name: L('Kiểm tra tổng hợp Chương VII', 'Chapter VII review test', 'Chapter VII review test'), desc: L('Câu hỏi trộn từ Bài 25 – 39: phân loại, vi khuẩn, virus, nguyên sinh vật, nấm, thực vật, động vật, đa dạng sinh học.', 'Questions from Lessons 25 – 39.', 'Questions from Lessons 25 – 39.') },
   bai: [
     { id: 'B25', icon: '🔑', name: L('Bài 25–26. Hệ thống phân loại sinh vật. Khoá lưỡng phân', 'Lessons 25–26. Classification. Dichotomous keys', 'Lessons 25–26. Classification'), desc: L('Bậc phân loại, 5 giới, khoá lưỡng phân tương tác.', 'Taxonomic ranks, 5 kingdoms, interactive key.', 'Ranks, kingdoms, keys.'), lab: 'bai25.html' },
-    { id: 'B27', icon: '🦠', name: L('Bài 27–28. Vi khuẩn. Thực hành làm sữa chua', 'Lessons 27–28. Bacteria. Making yogurt', 'Lessons 27–28. Bacteria'), desc: L('Hình dạng vi khuẩn, lợi – hại, làm sữa chua và nhiệt độ ủ.', 'Shapes, benefits and harms, yogurt and temperature.', 'Bacteria and yogurt.'), lab: 'bai27.html' },
+    { id: 'B27', icon: '🧫', name: L('Bài 27–28. Vi khuẩn. Thực hành làm sữa chua', 'Lessons 27–28. Bacteria. Making yogurt', 'Lessons 27–28. Bacteria'), desc: L('Hình dạng vi khuẩn, lợi – hại, làm sữa chua và nhiệt độ ủ.', 'Shapes, benefits and harms, yogurt and temperature.', 'Bacteria and yogurt.'), lab: 'bai27.html' },
     { id: 'B29', icon: '🧬', name: L('Bài 29. Virus', 'Lesson 29. Viruses', 'Lesson 29. Viruses'), desc: L('Cấu tạo virus, bệnh do virus và vi khuẩn, phòng bệnh.', 'Virus structure, diseases, prevention.', 'Viruses.'), lab: 'bai29.html' },
     { id: 'B30', icon: '🟢', name: L('Bài 30–31. Nguyên sinh vật. Thực hành quan sát', 'Lessons 30–31. Protists. Practical', 'Lessons 30–31. Protists'), desc: L('Trùng roi, trùng giày, amip chuyển động; sốt rét, kiết lị.', 'Moving euglena, paramecium, amoeba; malaria, dysentery.', 'Protists.'), lab: 'bai30.html' },
     { id: 'B32', icon: '🍄', name: L('Bài 32–33. Nấm. Thực hành quan sát các loại nấm', 'Lessons 32–33. Fungi. Practical', 'Lessons 32–33. Fungi'), desc: L('Cấu tạo nấm mũ, nấm mốc, nấm ăn được – nấm độc.', 'Mushroom structure, mould, edible and poisonous fungi.', 'Fungi.'), lab: 'bai32.html' },
@@ -39,7 +39,7 @@ mc: [
  MC('V', ['Một loài cây ở địa phương có nhiều tên gọi khác nhau. Để tránh nhầm lẫn, nhà khoa học dùng', 'A local plant has many common names. Scientists use'], [['tên khoa học.', 'its scientific name.'], ['tên địa phương.', 'a local name.'], ['tên tự đặt.', 'a made-up name.'], ['màu sắc của cây.', 'its colour.']], ['Tên khoa học thống nhất toàn thế giới.', 'Recognised worldwide.']),
  MC('V', ['Câu hỏi đầu tiên tốt nhất để chia {mèo, gà, cá, giun} thành 2 nhóm là', 'Best first question to split {cat, hen, fish, worm}:'], [['Có xương sống không?', 'Does it have a backbone?'], ['Có màu gì?', 'What colour?'], ['Nặng bao nhiêu?', 'How heavy?'], ['Có đẹp không?', 'Is it pretty?']], ['Đặc điểm đối lập, rõ ràng.', 'Clear opposite feature.']),
  MC('V', ['Hổ và báo cùng chi Panthera. Điều đó cho biết', 'Tigers and leopards share genus Panthera. So they'], [['chúng có nhiều đặc điểm giống nhau.', 'share many features.'], ['chúng là một loài.', 'are one species.'], ['chúng khác giới.', 'are in different kingdoms.'], ['chúng không có họ hàng.', 'are unrelated.']], ['Cùng chi thì gần nhau.', 'Same genus = close relatives.']),
- MC('H', ['Trong hình, sinh vật số mấy thuộc giới Nấm? (1) 🌳 (2) 🍄 (3) 🐟 (4) 🦠', 'Which is a fungus? (1) tree (2) mushroom (3) fish (4) microbe'], [['Số (2).', 'Number (2).'], ['Số (1).', 'Number (1).'], ['Số (3).', 'Number (3).'], ['Số (4).', 'Number (4).']], ['Cây nấm.', 'The mushroom.'], { k: 'icons4', e: ['🌳', '🍄', '🐟', '🦠'] })
+ MC('H', ['Trong hình, sinh vật số mấy thuộc giới Nấm?', 'Which is a fungus? (1) tree (2) mushroom (3) fish (4) microbe'], [['Số (2).', 'Number (2).'], ['Số (1).', 'Number (1).'], ['Số (3).', 'Number (3).'], ['Số (4).', 'Number (4).']], ['Cây nấm.', 'The mushroom.'], { k: 'icons4', e: ['🌳', '🍄', '🐟', 'VK'] })
 ],
 tf: [
  TF(['Phân loại con hổ: Giới Động vật – Ngành Dây sống – Lớp Thú – Bộ Ăn thịt – Họ Mèo – Chi Báo – Loài Hổ.', 'Tiger: Animals – Chordates – Mammals – Carnivores – Cats – Panthera – Tiger.'], [
@@ -73,8 +73,8 @@ sa: [
  SA('B', 'num', '5', ['Sinh vật được chia thành bao nhiêu giới?', 'How many kingdoms?'], ['<b>5</b>.', '<b>5</b>.']),
  SA('H', 'num', '2', ['Mỗi bước của khoá lưỡng phân chia thành bao nhiêu nhóm?', 'Each key step makes how many groups?'], ['<b>2</b>.', '<b>2</b>.']),
  SA('H', 'num', '3', ['Bậc: (1) Họ; (2) Bộ; (3) Loài; (4) Lớp. Số mấy là bậc nhỏ nhất?', 'Ranks: (1) family (2) order (3) species (4) class. Smallest?'], ['<b>3</b>.', '<b>3</b>.']),
- SA('V', 'num', '4', ['Cần ít nhất bao nhiêu câu hỏi có/không để phân biệt 5 sinh vật bằng khoá lưỡng phân?', 'Minimum yes/no steps to separate 5 organisms in a key?'], ['n sinh vật cần n − 1 = <b>4</b> bước.', 'n − 1 = <b>4</b>.']),
- SA('V', 'num', '2', ['Hình (1) 🌳 (2) 🍄 (3) 🐟 (4) 🦠: số mấy thuộc giới Nấm?', 'Which is a fungus?'], ['<b>2</b>.', '<b>2</b>.'], { k: 'icons4', e: ['🌳', '🍄', '🐟', '🦠'] })
+ SA('V', 'num', '4', ['Khoá lưỡng phân dùng để phân biệt 5 sinh vật có tất cả bao nhiêu bước (cặp đặc điểm đối lập)?', 'A dichotomous key for 5 organisms has how many steps (pairs of opposite features) in total?'], ['Mỗi bước tách ra thêm một nhóm: 5 sinh vật cần 5 − 1 = <b>4</b> bước.', 'n − 1 = <b>4</b>.']),
+ SA('V', 'num', '2', ['Trong hình, sinh vật số mấy thuộc giới Nấm?', 'Which is a fungus?'], ['<b>2</b>.', '<b>2</b>.'], { k: 'icons4', e: ['🌳', '🍄', '🐟', 'VK'] })
 ]};
 
 BANKS.B27 = {
@@ -121,11 +121,11 @@ tf: [
 ],
 sa: [
  SA('B', 'num', '40', ['Nhiệt độ ủ sữa chua thích hợp khoảng bao nhiêu °C?', 'Best incubation temperature (°C)?'], ['<b>40</b>.', '<b>40</b>.']),
- SA('B', 'num', '3', ['Vi khuẩn có mấy dạng hình chính: que, cầu, xoắn?', 'How many main shapes: rod, sphere, spiral?'], ['<b>3</b>.', '<b>3</b>.']),
+ SA('B', 'set', '134', ['Trong các hình dạng sau, hình dạng nào thường gặp ở vi khuẩn: (1) hình que; (2) hình chiếc giày; (3) hình cầu; (4) hình xoắn; (5) hình ngôi sao? Ghi các ý đúng theo thứ tự tăng dần.', 'Which shapes are common in bacteria: (1) rod; (2) slipper; (3) sphere; (4) spiral; (5) star? Increasing order.'], ['Vi khuẩn hình que, hình cầu, hình xoắn ⇒ <b>134</b>. Hình chiếc giày là trùng giày (nguyên sinh vật).', '<b>134</b>.']),
  SA('H', 'set', '134', ['Bệnh do vi khuẩn: (1) lao; (2) cúm; (3) tả; (4) uốn ván. Ghi số tăng dần.', 'Bacterial: (1) TB; (2) flu; (3) cholera; (4) tetanus. Increasing order.'], ['<b>134</b>.', '<b>134</b>.']),
  SA('H', 'num', '8', ['Vi khuẩn cứ 20 phút phân chia một lần. Sau 1 giờ, từ 1 vi khuẩn có bao nhiêu vi khuẩn?', 'Divides every 20 min. After 1 h?'], ['2³ = <b>8</b>.', '<b>8</b>.']),
  SA('V', 'num', '64', ['Như trên, sau 2 giờ có bao nhiêu vi khuẩn?', 'As above, after 2 h?'], ['2⁶ = <b>64</b>.', '<b>64</b>.']),
- SA('V', 'num', '2', ['Hình (1) 🥛 (2) 🧊 (3) 🔥: nơi số mấy giúp bảo quản sữa chua lâu nhất?', '(1) milk (2) ice (3) fire: which keeps yogurt longest?'], ['Lạnh: <b>2</b>.', '<b>2</b>.'], { k: 'icons4', e: ['🥛', '🧊', '🔥', '🌞'] })
+ SA('V', 'num', '2', ['Hình (1) 🥛 (2) 🧊 (3) 🔥 (4) 🌞: điều kiện số mấy giúp bảo quản sữa chua lâu nhất?', '(1) milk (2) ice (3) fire (4) sun: which keeps yogurt longest?'], ['Lạnh: <b>2</b>.', '<b>2</b>.'], { k: 'icons4', e: ['🥛', '🧊', '🔥', '🌞'] })
 ]};
 
 BANKS.B29 = {
@@ -171,7 +171,7 @@ tf: [
   [['Virus có thể thấy rõ bằng kính lúp.', 'Viruses can be seen with a hand lens.'], false, 'B', ['Kính hiển vi điện tử.', 'Electron microscope.']]])
 ],
 sa: [
- SA('B', 'num', '2', ['Virus gồm mấy thành phần cơ bản (vỏ protein, vật chất di truyền)?', 'How many basic parts (coat, genetic material)?'], ['<b>2</b>.', '<b>2</b>.']),
+ SA('B', 'set', '13', ['Trong các thành phần sau, thành phần nào có ở mọi virus: (1) vỏ protein; (2) nhân có màng bao bọc; (3) vật chất di truyền; (4) lục lạp; (5) thành tế bào? Ghi các ý đúng theo thứ tự tăng dần.', 'Which parts do all viruses have: (1) protein coat; (2) nucleus with membrane; (3) genetic material; (4) chloroplast; (5) cell wall? Increasing order.'], ['Virus chưa có cấu tạo tế bào, gồm vỏ protein và vật chất di truyền ⇒ <b>13</b>.', '<b>13</b>.']),
  SA('H', 'set', '124', ['Bệnh do virus: (1) cúm; (2) sởi; (3) lao; (4) thuỷ đậu. Ghi số tăng dần.', 'Viral: (1) flu; (2) measles; (3) TB; (4) chickenpox. Increasing order.'], ['<b>124</b>.', '<b>124</b>.']),
  SA('H', 'num', '2', ['Trong hình, số mấy là vật chất di truyền?', 'Which number is the genetic material?'], ['<b>2</b>.', '<b>2</b>.'], { k: 'virus_ct' }),
  SA('B', 'num', '1', ['(1) Tiêm vắc xin; (2) uống kháng sinh; (3) ăn đồ ngọt. Số mấy phòng bệnh do virus hiệu quả?', '(1) vaccine (2) antibiotics (3) sweets. Which prevents viral disease?'], ['<b>1</b>.', '<b>1</b>.']),
@@ -375,7 +375,7 @@ tf: [
   [['Tuyên truyền cho người thân về bảo vệ động vật.', 'Tell family about protection.'], true, 'V', ['Đúng.', 'Correct.']]])
 ],
 sa: [
- SA('B', 'num', '5', ['Động vật có xương sống gồm mấy lớp chính (Cá, Lưỡng cư, Bò sát, Chim, Thú)?', 'How many vertebrate classes?'], ['<b>5</b>.', '<b>5</b>.']),
+ SA('B', 'set', '1345', ['Trong các nhóm sau, nhóm nào thuộc động vật có xương sống: (1) Cá; (2) Chân khớp; (3) Lưỡng cư; (4) Bò sát; (5) Chim; (6) Thân mềm? Ghi các ý đúng theo thứ tự tăng dần.', 'Which groups are vertebrates: (1) fish; (2) arthropods; (3) amphibians; (4) reptiles; (5) birds; (6) molluscs? Increasing order.'], ['Có xương sống: Cá, Lưỡng cư, Bò sát, Chim (và Thú) ⇒ <b>1345</b>. Chân khớp, thân mềm không có xương sống.', '<b>1345</b>.']),
  SA('H', 'set', '124', ['Không xương sống: (1) giun đất; (2) ốc sên; (3) cá chép; (4) cua. Ghi số tăng dần.', 'Invertebrates: (1) earthworm (2) snail (3) carp (4) crab. Increasing order.'], ['<b>124</b>.', '<b>124</b>.']),
  SA('H', 'num', '3', ['Hình (1) 🐟 (2) 🐸 (3) 🦎 (4) 🐦: số mấy thuộc Bò sát?', 'Which is a reptile?'], ['<b>3</b>.', '<b>3</b>.'], { k: 'icons4', e: ['🐟', '🐸', '🦎', '🐦'] }),
  SA('B', 'num', '2', ['Hình (1) 🐟 (2) 🐸 (3) 🦎 (4) 🐦: số mấy thuộc Lưỡng cư?', 'Which is an amphibian?'], ['<b>2</b>.', '<b>2</b>.'], { k: 'icons4', e: ['🐟', '🐸', '🦎', '🐦'] }),
@@ -396,7 +396,7 @@ mc: [
  MC('V', ['Lạc đà sống được ở hoang mạc nhờ', 'Camels survive in deserts because they'], [['có thể dự trữ năng lượng, chịu khát lâu.', 'store energy and go long without water.'], ['bơi giỏi.', 'swim well.'], ['có mang.', 'have gills.'], ['ăn cá.', 'eat fish.']], ['Thích nghi với môi trường.', 'Adaptation.']),
  MC('V', ['Lớp em muốn góp phần bảo vệ đa dạng sinh học ở địa phương. Việc làm phù hợp là', 'Your class wants to help local biodiversity. A suitable action:'], [['trồng và chăm sóc cây xanh, không xả rác ra sông hồ.', 'plant and tend trees; don\'t litter rivers.'], ['bắt chim về nuôi.', 'catch wild birds.'], ['đốt rác ven rừng.', 'burn rubbish near forests.'], ['chặt cây làm củi.', 'cut trees for firewood.']], ['Hành động cụ thể.', 'Practical action.']),
  MC('V', ['Vườn quốc gia Bạch Mã (Huế) có vai trò', 'Bach Ma National Park (Hue)'], [['bảo tồn nhiều loài động, thực vật.', 'conserves many plant and animal species.'], ['khai thác gỗ.', 'is for logging.'], ['săn bắt thú.', 'is for hunting.'], ['xây nhà máy.', 'is for factories.']], ['Khu bảo tồn thiên nhiên.', 'Protected area.']),
- MC('H', ['Trong hình (1) 🔍 (2) 🔭 (3) 📒 (4) 📷, dụng cụ số mấy dùng để ghi chép?', 'Which tool is for taking notes?'], [['Số (3).', 'Number (3).'], ['Số (1).', 'Number (1).'], ['Số (2).', 'Number (2).'], ['Số (4).', 'Number (4).']], ['Sổ ghi chép.', 'Notebook.'], { k: 'icons4', e: ['🔍', '🔭', '📒', '📷'] })
+ MC('H', ['Trong hình, dụng cụ số mấy dùng để ghi chép?', 'Which tool is for taking notes?'], [['Số (3).', 'Number (3).'], ['Số (1).', 'Number (1).'], ['Số (2).', 'Number (2).'], ['Số (4).', 'Number (4).']], ['Sổ ghi chép.', 'Notebook.'], { k: 'icons4', e: ['🔍', 'ONG', '📒', '📷'] })
 ],
 tf: [
  TF(['So sánh rừng mưa nhiệt đới và hoang mạc.', 'Compare rainforest and desert.'], [
@@ -426,12 +426,12 @@ tf: [
   [['Biến đổi khí hậu.', 'Climate change.'], true, 'H', ['Đúng.', 'Correct.']]])
 ],
 sa: [
- SA('B', 'num', '3', ['Hình (1) 🔍 (2) 🔭 (3) 📒 (4) 📷: số mấy là sổ ghi chép?', 'Which is the notebook?'], ['<b>3</b>.', '<b>3</b>.'], { k: 'icons4', e: ['🔍', '🔭', '📒', '📷'] }),
- SA('H', 'num', '2', ['Hình (1) 🔍 (2) 🔭 (3) 📒 (4) 📷: số mấy dùng quan sát chim ở xa?', 'Which is for distant birds?'], ['Ống nhòm: <b>2</b>.', '<b>2</b>.'], { k: 'icons4', e: ['🔍', '🔭', '📒', '📷'] }),
+ SA('B', 'num', '3', ['Trong hình, số mấy là sổ ghi chép?', 'Which is the notebook?'], ['<b>3</b>.', '<b>3</b>.'], { k: 'icons4', e: ['🔍', 'ONG', '📒', '📷'] }),
+ SA('H', 'num', '2', ['Trong hình, dụng cụ số mấy dùng để quan sát chim ở xa?', 'Which is for distant birds?'], ['Ống nhòm: <b>2</b>.', '<b>2</b>.'], { k: 'icons4', e: ['🔍', 'ONG', '📒', '📷'] }),
  SA('H', 'set', '13', ['Bảo vệ đa dạng sinh học: (1) trồng rừng; (2) săn bắt; (3) lập khu bảo tồn; (4) đốt rừng. Ghi số tăng dần.', 'Protects biodiversity: (1) plant forests (2) hunt (3) reserves (4) burn. Increasing order.'], ['<b>13</b>.', '<b>13</b>.']),
  SA('B', 'num', '1', ['(1) Rừng mưa nhiệt đới; (2) hoang mạc. Môi trường số mấy đa dạng sinh học cao hơn?', '(1) rainforest (2) desert. Which is more diverse?'], ['<b>1</b>.', '<b>1</b>.']),
  SA('V', 'num', '28', ['Nhóm ghi được 15 loài cây, 8 loài côn trùng, 5 loài chim. Tổng số loài?', '15 plants, 8 insects, 5 birds. Total?'], ['<b>28</b>.', '<b>28</b>.']),
- SA('V', 'num', '5', ['Theo SGK, buổi tìm hiểu sinh vật ngoài thiên nhiên gồm mấy bước chính (chuẩn bị → quan sát → ghi chép → phân loại → báo cáo)?', 'How many main steps?'], ['<b>5</b>.', '<b>5</b>.'])
+ SA('V', 'set', '123', ['Khi quan sát một sinh vật ngoài thiên nhiên, em cần ghi lại những thông tin nào: (1) tên (hoặc đặc điểm nhận biết) của sinh vật; (2) nơi sống của sinh vật; (3) thời gian, địa điểm quan sát; (4) màu áo của bạn đi cùng? Ghi các ý đúng theo thứ tự tăng dần.', 'When observing an organism outdoors, what should you record: (1) its name or features; (2) its habitat; (3) time and place; (4) your friend\'s shirt colour? Increasing order.'], ['Cần ghi tên/đặc điểm (1), nơi sống (2), thời gian và địa điểm (3) ⇒ <b>123</b>.', '<b>123</b>.']),
 ]};
 
 Object.assign(BANKS.B25, { od: [OD(['Sắp xếp bậc phân loại từ lớn đến nhỏ.', 'Order ranks.'], [['Giới', 'Kingdom'], ['Ngành', 'Phylum'], ['Lớp', 'Class'], ['Bộ', 'Order'], ['Họ', 'Family'], ['Chi', 'Genus'], ['Loài', 'Species']])], cl: [CL(['Xếp vào giới.', 'Sort into kingdoms.'], [['Khởi sinh', 'Monera'], ['Nấm', 'Fungi'], ['Động vật', 'Animals']], [[['Vi khuẩn', 'Bacteria'], 0], [['Nấm rơm', 'Straw mushroom'], 1], [['Nấm men', 'Yeast'], 1], [['Con cá', 'Fish'], 2]])] });
