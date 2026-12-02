@@ -12,7 +12,7 @@ async function cityStart(mode, topic) {
     <div id="zWho" hidden><div class="ac"><label class="lblb">${ui('name')}<input id="sName" autocomplete="off" placeholder="Gõ họ và tên đệm, ví dụ: Nguyễn Văn"></label><div class="sugg" id="sSugg"></div></div>
       <div class="form-grid"><label>${ui('sbd')}<input id="sSbd" autocomplete="off"></label><label>${ui('lop')}<input id="sLop" autocomplete="off"></label></div><div class="form-grid one" id="zTrL" hidden><label>${ui('truong')}<input id="sTruong" autocomplete="off"></label></div><p class="note" id="sNote"></p></div>
     <div id="zExam" hidden><h3 class="zh">📚 Chọn đề</h3><input class="inp zq" type="search" id="zQ" autocomplete="off" placeholder="🔎 Tìm đề: gõ vài chữ của tên đề, môn, lớp, giáo viên…"><div class="row zf" id="zFil"></div><div id="zList" class="zlist"></div></div>
-    ${mode === 'test' ? `<div class="rules"><h3>📜 ${ui('rulesTitle')}</h3><div id="zRules">${ui('rules', { g: SET.graceSec, m: SET.testMinutes })}</div><p class="dnd">${ui('dndHow')} <button class="btn ghost sm" id="zLock">📘 Cách khoá máy khi làm bài</button></p><label class="chk strong"><input type="checkbox" id="sAgree"> ${ui('dndCheck')}</label></div>` : ''}
+    ${mode === 'test' ? MDT.oNhap() : ''}    ${mode === 'test' ? `<div class="rules"><h3>📜 ${ui('rulesTitle')}</h3><div id="zRules">${ui('rules', { g: SET.graceSec, m: SET.testMinutes })}</div><p class="dnd">${ui('dndHow')} <button class="btn ghost sm" id="zLock">📘 Cách khoá máy khi làm bài</button></p><label class="chk strong"><input type="checkbox" id="sAgree"> ${ui('dndCheck')}</label></div>` : ''}
     <div class="fb" id="sFb"></div>`;
   modal('startBox', (mode === 'test' ? '🧪 ' + ui('test') : '📝 ' + ui('practice')), body, `<button class="btn ghost" onclick="closeModal('startBox')">${ui('cancel')}</button><button class="btn main" id="sGo">${ui('start')} ▶</button>`, true);
   $('#sLang').value = LANG; $('#sLang').onchange = e => setLang(e.target.value);
@@ -73,6 +73,7 @@ async function cityStart(mode, topic) {
     if (!info.name || !info.sbd || !info.lop || !info.truong) return feedback($('#sFb'), 'bad', ui('fillAll'));
     if (mode === 'test' && !$('#sAgree').checked) return feedback($('#sFb'), 'bad', ui('mustAgree'));
     if (!pick) return feedback($('#sFb'), 'bad', 'Em hãy chọn một đề.');
+    if (mode === 'test') { const loi = await MDT.kiem(free ? null : chosen, $('#sMa').value); if (loi) return feedback($('#sFb'), 'bad', loi); }
     let cfg = null;
     if (/^EX_/.test(pick)) {
       const e = exams.find(x => 'EX_' + x._id === pick) || preset; feedback($('#sFb'), 'info', '⏳ Đang tải đề…');
@@ -352,12 +353,12 @@ function buildPaper0(topic, cfg) {
   } else {
     for (let tries = 0; tries < 300; tries++) {
       parts.mc = []; parts.tf = []; parts.sa = [];
-      const TT = chTopics(topic), per = Math.floor(12 / TT.length);
-      TT.forEach(T => pick(BANKS[T.id].mc.map((_, i) => i), per).forEach(i => parts.mc.push({ t: T.id, p: 'mc', i })));
+      const TT = chTopics(topic), per = Math.max(1, Math.floor(12 / TT.length));
+      pick(TT, Math.min(12, TT.length)).forEach(T => pick(BANKS[T.id].mc.map((_, i) => i), per).forEach(i => parts.mc.push({ t: T.id, p: 'mc', i })));
       const mcAll = TT.flatMap(T => BANKS[T.id].mc.map((_, i) => ({ t: T.id, p: 'mc', i })));
       while (parts.mc.length < 12) parts.mc.push(pick(mcAll.filter(x => !parts.mc.some(y => y.t === x.t && y.i === x.i)), 1)[0]);
       const tfAll = TT.flatMap(T => BANKS[T.id].tf.map((_, i) => ({ t: T.id, p: 'tf', i })));
-      parts.tf = [...TT.map(T => pick(tfAll.filter(x => x.t === T.id), 1)[0])];
+      parts.tf = pick(TT, Math.min(5, TT.length)).map(T => pick(tfAll.filter(x => x.t === T.id), 1)[0]); // chương nhiều bài: chọn ngẫu nhiên 5 bài, mỗi bài 1 câu
       while (parts.tf.length < 5) parts.tf.push(pick(tfAll.filter(x => !parts.tf.some(y => y.t === x.t && y.i === x.i)), 1)[0]);
       const saAll = TT.flatMap(T => BANKS[T.id].sa.map((_, i) => ({ t: T.id, p: 'sa', i })));
       parts.sa = pick(saAll, 6);
@@ -394,7 +395,7 @@ async function openStart(mode, topic) {
     <div class="form-grid"><label>${ui('sbd')}<input id="sSbd" autocomplete="off"></label><label>${ui('lop')}<input id="sLop" autocomplete="off"></label></div>
     <div class="form-grid one"><label>${ui('truong')}<input id="sTruong" autocomplete="off"></label></div>
     <p class="note" id="sNote"></p>
-    ${mode === 'test' ? `<div class="rules"><h3>📜 ${ui('rulesTitle')}</h3>${ui('rules', { g: SET.graceSec, m: SET.testMinutes })}<p class="dnd">${ui('dndHow')}</p><label class="chk strong"><input type="checkbox" id="sAgree"> ${ui('dndCheck')}</label></div>` : ''}
+    ${mode === 'test' ? MDT.oNhap() : ''}    ${mode === 'test' ? `<div class="rules"><h3>📜 ${ui('rulesTitle')}</h3>${ui('rules', { g: SET.graceSec, m: SET.testMinutes })}<p class="dnd">${ui('dndHow')}</p><label class="chk strong"><input type="checkbox" id="sAgree"> ${ui('dndCheck')}</label></div>` : ''}
     <div class="fb" id="sFb"></div>`;
   modal('startBox', (mode === 'test' ? '🧪 ' + ui('test') : '📝 ' + ui('practice')), body, `<button class="btn ghost" onclick="closeModal('startBox')">${ui('cancel')}</button><button class="btn main" id="sGo">${ui('start')} ▶</button>`, true);
   $('#sLang').value = LANG; $('#sLang').onchange = e => { setLang(e.target.value); const keep = { t: $('#sTopic').value, n: $('#sName').value, f: $('#sFree').checked }; openStart(mode, keep.t).then(() => { $('#sName').value = keep.n; $('#sFree').checked = keep.f; applyFree(); }); };
@@ -421,6 +422,7 @@ async function openStart(mode, topic) {
     if (!info.free && !chosen) return feedback($('#sFb'), 'bad', ui('pickFromList'));
     if (!info.name || !info.sbd || !info.lop || !info.truong) return feedback($('#sFb'), 'bad', ui('fillAll'));
     if (mode === 'test' && !$('#sAgree').checked) return feedback($('#sFb'), 'bad', ui('mustAgree'));
+    if (mode === 'test') { const loi = await MDT.kiem(info.free ? null : chosen, $('#sMa').value); if (loi) return feedback($('#sFb'), 'bad', loi); }
     closeModal('startBox'); startExam(mode, $('#sTopic').value, info);
   };
 }
@@ -962,7 +964,7 @@ function renderAdmin(tab) {
     <div class="row"><button class="btn main" id="aXlsx">⬇ Kết xuất Excel</button><button class="btn" id="aPull">☁️ Lấy kết quả từ máy chủ</button><button class="btn ghost" id="aDelSel">🗑 Xoá đã chọn</button><button class="btn ghost" id="aDelAll">🗑 Xoá tất cả (theo bộ lọc)</button></div>
     <div id="aStat" class="note"></div><div class="adm-wrap"><table class="adm-table" id="aTbl"></table></div></div>
   <div class="adm-sec" id="adm-ros"><p>Cột: <b>STT, Họ và tên, Số báo danh, Lớp, Trường</b>. Tải file mẫu → điền → tải lên (.xlsx hoặc .csv). Danh sách được dùng để học sinh gõ vài chữ của họ tên và chọn tên mình.</p>
-    <div class="row"><button class="btn" id="rTpl">⬇ Tải file mẫu (Excel)</button><label class="btn main">⬆ Tải danh sách lên<input type="file" id="rFile" accept=".xlsx,.csv" hidden></label><button class="btn" id="rExp">⬇ Tình trạng làm bài</button><button class="btn ghost" id="rClr">Xoá danh sách</button></div>
+    <div class="row"><button class="btn" id="rTpl">⬇ Tải file mẫu (Excel)</button><label class="btn main">⬆ Tải danh sách lên<input type="file" id="rFile" accept=".xlsx,.csv" hidden></label><button class="btn" id="rExp">⬇ Tình trạng làm bài</button><button class="btn ghost" id="rClr">Xoá danh sách</button><button class="btn warm" id="rMdt">🔑 Mã dự thi</button></div>
     <div class="fb" id="rFb"></div><div class="adm-wrap"><table class="adm-table" id="rTbl"></table></div></div>
   <div class="adm-sec" id="adm-set">
     <datalist id="mins"><option value="15"><option value="20"><option value="30"><option value="40"><option value="45"><option value="60"><option value="90"></datalist>
@@ -972,6 +974,7 @@ function renderAdmin(tab) {
     <label>Thời gian cho phép rời màn hình trước khi tự thu bài (giây)<input type="number" id="cGrace" min="3" max="60" value="${SET.graceSec}"></label>
     <label>Nguồn đề cho học sinh<select id="cSrc"><option value="both" ${SET.source === 'both' ? 'selected' : ''}>Cả đề của phần mềm và đề của giáo viên</option><option value="app" ${SET.source === 'app' ? 'selected' : ''}>Chỉ đề của phần mềm</option><option value="gv" ${SET.source === 'gv' ? 'selected' : ''}>Chỉ đề của giáo viên (đề Word đã tải lên)</option></select></label></div>
     <label class="chk"><input type="checkbox" id="cShow" ${SET.showAnswers ? 'checked' : ''}> Cho học sinh xem <b>đáp án và lời giải</b> sau khi nộp bài kiểm tra</label>
+    <label class="chk"><input type="checkbox" id="cMdt" ${SET.maDuThi ? 'checked' : ''}> 🔑 <b>Bắt buộc mã dự thi</b> khi làm bài Kiểm tra (học sinh chưa được cấp mã, kể cả thí sinh tự do, không vào thi được)</label>
     <label class="chk"><input type="checkbox" id="cFull" ${SET.fullscreen ? 'checked' : ''}> Yêu cầu làm bài ở <b>chế độ toàn màn hình</b> (máy tính, Android); thoát toàn màn hình bị tính là rời màn hình</label>
     <div class="row"><button class="btn main" id="cSave">💾 Lưu cài đặt</button></div><p class="note">Nếu đã kết nối máy chủ, cài đặt được gửi lên để <b>mọi máy học sinh</b> dùng chung. Có thể gắn sẵn vào file HTML ở thẻ ☁️.</p><div class="fb" id="cFb"></div></div>
   <div class="adm-sec" id="adm-gv">
@@ -1064,11 +1067,14 @@ function renderAdmin(tab) {
   $('#rExp').onclick = () => { const r = store.get(LS_ROSTER, []), res = store.get(LS_RES, []).filter(x => x.mode === 'test'); if (!r.length) return toast('Chưa có danh sách');
     download(buildXlsx({ name: 'TinhTrang', title: 'TÌNH TRẠNG LÀM BÀI KIỂM TRA', head: ['STT', 'Họ và tên', 'SBD', 'Lớp', 'Trường', ...ALLT().map(t => t.name.vi + ' (cao nhất /7)')], widths: [6, 26, 12, 8, 22, ...ALLT().map(() => 16)],
       rows: r.map((s, i) => [s.stt || i + 1, s.name, s.sbd, s.lop, s.truong, ...ALLT().map(t => { const m = res.filter(x => x.topic === t.id && norm(x.sbd) === norm(s.sbd)); return m.length ? r2(Math.max(...m.map(x => x.score))) : 'Chưa làm'; })]) }), 'TinhTrang_KHTN6.xlsx'); };
+  $('#rMdt').onclick = async () => { const r = store.get(LS_ROSTER, []); if (!r.length) return toast('Chưa có danh sách học sinh');
+    if (!await requireSuper('Tạo / xoá mã dự thi cho học sinh.')) return;
+    MDT.moQuanLy(r, async list => { store.set(LS_ROSTER, list); if (NET.kind() !== 'local') await NET.setShared('roster', list); drawRos(); }); };
   $('#rClr').onclick = async () => { if (await requireSuper('Xoá danh sách học sinh trên máy này (không xoá kết quả).')) { store.set(LS_ROSTER, []); drawRos(); toast('✔ Đã xoá danh sách'); } };
   /* --- cài đặt --- */
   $('#cSave').onclick = async () => {
     if (!await requireSuper(`Lưu cài đặt: kiểm tra <b>${+$('#cMin').value} phút</b>, luyện tập <b>${+$('#cPMin').value} phút</b>, rời màn hình ${+$('#cGrace').value} giây…`)) return;
-    SET = { testMinutes: clamp(+$('#cMin').value || 45, 5, 180), practiceMinutes: clamp(+$('#cPMin').value || 45, 5, 180), graceSec: clamp(+$('#cGrace').value || 6, 3, 60), showAnswers: $('#cShow').checked, fullscreen: $('#cFull').checked, source: $('#cSrc').value };
+    SET = { testMinutes: clamp(+$('#cMin').value || 45, 5, 180), practiceMinutes: clamp(+$('#cPMin').value || 45, 5, 180), graceSec: clamp(+$('#cGrace').value || 6, 3, 60), showAnswers: $('#cShow').checked, fullscreen: $('#cFull').checked, source: $('#cSrc').value, maDuThi: $('#cMdt').checked };
     store.set(LS_SET, SET); let msg = '✔ Đã lưu cài đặt trên máy này.';
     if (NET.kind() !== 'local') { try { await NET.setShared('settings', SET); msg += ' Đã gửi lên máy chủ.'; } catch (e) { msg += ' ⚠️ Chưa gửi lên máy chủ: ' + esc(e.message); } }
     feedback($('#cFb'), 'good', msg);

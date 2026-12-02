@@ -427,6 +427,21 @@ function confirmBox(title, html, okText = 'Đồng ý') {
 /* ===== Ngôn ngữ giao diện: Tiếng Việt / English / Français ===== */
 const R = String.raw;
 const L = (vi, en, fr) => ({ vi, en, fr });
+/* ===== Cách viết NGẮN GỌN cho ngân hàng câu hỏi song ngữ Việt – Anh (dùng ở chương mở đầu, IV – VII) =====
+   Mỗi đoạn chữ viết thành cặp ['tiếng Việt', 'English']; bản tiếng Pháp tạm hiển thị bằng tiếng Anh.
+   MC(mức, câu hỏi, [đáp án ĐÚNG, sai, sai, sai], lời giải, hình?)
+   TF(câu dẫn, [[mệnh đề, true/false, mức, giải thích], … 4 ý], hình?)
+   SA(mức, 'num'|'set', 'đáp án', câu hỏi, lời giải, hình?)
+   Luyện tập: MT ghép đôi · FL điền khuyết · MS nhiều đáp án · OD sắp xếp · CL phân loại */
+const LL = p => Array.isArray(p) ? L(p[0], p[1], p[1]) : L(p, p, p);
+const MC = (lv, q, o, e, img) => ({ lv, q: LL(q), o: o.map(LL), e: LL(e), ...(img ? { img } : {}) });
+const TF = (ctx, s, img) => ({ ctx: LL(ctx), s: s.map(([m, d, lv, e]) => [LL(m), d, lv, LL(e)]), ...(img ? { img } : {}) });
+const SA = (lv, type, a, q, e, img) => ({ lv, type, a: String(a), q: LL(q), e: LL(e), ...(img ? { img } : {}) });
+const MT = (q, pairs) => ({ q: LL(q), pairs: pairs.map(([a, b]) => [LL(a), LL(b)]) });
+const FL = (q, a, bank) => ({ q: LL(q), a: [LL(a)], ...(bank ? { bank: bank.map(LL) } : {}) });
+const MS = (q, o, a) => ({ q: LL(q), o: o.map(LL), a });
+const OD = (q, o) => ({ q: LL(q), o: o.map(LL) });
+const CL = (q, g, o) => ({ q: LL(q), g: g.map(LL), o: o.map(([t, k]) => [LL(t), k]) });
 const BANKS = {};
 let LANG = 'vi';
 const tr = o => (o && typeof o === 'object' && 'vi' in o) ? (o[LANG] || o.vi) : o;

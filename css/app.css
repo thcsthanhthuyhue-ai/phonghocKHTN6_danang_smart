@@ -371,3 +371,17 @@ select.cbx-sel{display:none!important}
 .occ.e{border:none;background:transparent}.occ.key{background:#fff3e0;border-color:#f57c00}.occ.on{background:#e3f2fd}.occ.key.on{background:#ffcc80}.occ.ok{color:#1b5e20}
 .ocscore{font-size:18px}.ocq{background:#f6fbff;border:1px solid #cfe3f5;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:17px}
 @media(max-width:520px){.occ,.ocn{width:26px;height:26px;font-size:15px}}
+
+/* ===== Chấm thẻ trên điện thoại: chọn nhiều lớp, nút Quét luôn nhìn thấy ===== */
+fieldset.fs{min-width:0}
+.mono{word-break:break-all}
+.lopbox{border:1.5px dashed #cdbfdc;border-radius:12px;padding:8px 10px;margin:8px 0;background:#fdfbff}
+.lopk{margin:6px 0}.lopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px 10px;margin:4px 0 0 18px}
+.lopgrid .chk{font-size:15px}.lopgrid small{color:var(--muted)}
+.gvses .gvinfo{flex:1 1 200px;min-width:0}
+.gvses .gvbtn{flex:1 1 100%;flex-wrap:wrap}
+.gvses .btn.warm{order:-1;min-height:48px;font-size:17px;flex:1 1 140px}
+#scanner .sc-top{flex-wrap:wrap}
+#scanner .sc-bar{flex-wrap:wrap}
+#scanner #scLop{white-space:nowrap}
+body:has(#scanner) .ov{z-index:2100}

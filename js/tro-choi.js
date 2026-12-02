@@ -6,7 +6,7 @@
 const OCHU = window.OCHU || {};
 function oChuCard(n) {
   const d = OCHU[n]; if (!d) return '';
-  return `<div class="tcard ocard"><div class="ti">🧩</div><h3>Trò chơi ô chữ – Chương ${['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n] || n}</h3><p>${d.hang.length} hàng ngang, 1 từ khoá hàng dọc. Đoán đúng càng sớm càng được nhiều điểm!</p><div class="row"><button class="btn warm" data-oc="${n}">🎮 Chơi ô chữ</button></div></div>`;
+  return `<div class="tcard ocard"><div class="ti">🧩</div><h3>Trò chơi ô chữ – ${n === 0 ? 'Chương mở đầu' : 'Chương ' + (['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n] || n)}</h3><p>${d.hang.length} hàng ngang, 1 từ khoá hàng dọc. Đoán đúng càng sớm càng được nhiều điểm!</p><div class="row"><button class="btn warm" data-oc="${n}">🎮 Chơi ô chữ</button></div></div>`;
 }
 function moOChu(n) {
   const d = OCHU[n]; if (!d) return;
