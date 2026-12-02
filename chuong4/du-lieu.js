@@ -114,10 +114,10 @@ tf: [
   [['Có thể dùng cách chiết để tách đường ra khỏi nước đường.', 'A separating funnel can remove sugar from sugar water.'], false, 'H', ['Đường tan, phải cô cạn.', 'Sugar dissolves – evaporate.']]])
 ],
 sa: [
- SA('B', 'num', '3', ['Bài 17 giới thiệu mấy cách tách chất chính: lắng – lọc, cô cạn, chiết?', 'How many main methods: filtering, evaporating, separating funnel?'], ['<b>3</b>.', '<b>3</b>.']),
+ SA('V', 'num', '3', ['Hỗn hợp gồm muối ăn, cát và bột sắt. Để tách riêng được cả ba chất, cần dùng ít nhất mấy cách tách (trong các cách: dùng nam châm, hoà tan rồi lọc, cô cạn)?', 'A mixture of salt, sand and iron filings. How many methods (magnet; dissolve and filter; evaporate) are needed to separate all three?'], ['Dùng nam châm hút bột sắt (1); hoà tan phần còn lại vào nước rồi lọc giữ cát (2); cô cạn nước lọc thu muối (3) ⇒ <b>3</b>.', 'Magnet, dissolve and filter, evaporate ⇒ <b>3</b>.']),
  SA('H', 'set', '14', ['Hỗn hợp tách được bằng lọc: (1) nước + cát; (2) nước muối; (3) dầu + nước; (4) nước + bột phấn. Ghi số tăng dần.', 'Separable by filtering: (1) water + sand; (2) salt water; (3) oil + water; (4) water + chalk. Increasing order.'], ['<b>14</b>.', '<b>14</b>.']),
  SA('H', 'num', '2', ['Phương pháp số mấy dùng để lấy muối từ nước biển? (1) lọc; (2) cô cạn; (3) chiết; (4) nam châm.', 'Which gets salt from sea water? (1) filter; (2) evaporate; (3) funnel; (4) magnet.'], ['<b>2</b>.', '<b>2</b>.']),
- SA('V', 'num', '35', ['1 lít nước biển chứa khoảng 35 g muối. Cô cạn hoàn toàn 1 lít nước biển thu được khoảng bao nhiêu gam muối?', '1 L of sea water contains about 35 g salt. Evaporating 1 L gives how many grams?'], ['<b>35</b> g.', '<b>35</b>.']),
+ SA('V', 'num', '87,5', ['1 lít nước biển chứa khoảng 35 g muối. Cô cạn 2,5 lít nước biển thu được khoảng bao nhiêu gam muối?', 'Sea water has about 35 g of salt per litre. How much salt from evaporating 2.5 L?'], ['35 × 2,5 = <b>87,5</b> g.', '35 × 2.5 = <b>87.5</b> g.']),
  SA('V', 'num', '105', ['1 lít nước biển chứa khoảng 35 g muối. Cô cạn 3 lít thu được khoảng bao nhiêu gam muối?', '35 g salt per litre. How much from 3 L?'], ['35 × 3 = <b>105</b>.', '<b>105</b>.']),
  SA('H', 'num', '2', ['Xem hình động: hình mô tả cách tách nào? Ghi số: (1) lọc; (2) cô cạn; (3) chiết.', 'Watch: which method? (1) filter; (2) evaporate; (3) funnel.'], ['Nước bay hơi, tinh thể xuất hiện ⇒ cô cạn (2).', 'Crystals appear ⇒ (2).'], { k: 'anim_cocan', video: true })
 ]};

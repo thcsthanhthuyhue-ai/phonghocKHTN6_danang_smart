@@ -14,5 +14,8 @@ window.DS_CHUONG = [
   'chuong4',
   'chuong5',
   'chuong6',
-  'chuong7'
+  'chuong7',
+  'chuong8',
+  'chuong9',
+  'chuong10'
 ];

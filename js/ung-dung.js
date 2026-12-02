@@ -17,7 +17,7 @@ async function cityStart(mode, topic) {
   modal('startBox', (mode === 'test' ? '🧪 ' + ui('test') : '📝 ' + ui('practice')), body, `<button class="btn ghost" onclick="closeModal('startBox')">${ui('cancel')}</button><button class="btn main" id="sGo">${ui('start')} ▶</button>`, true);
   $('#sLang').value = LANG; $('#sLang').onchange = e => setLang(e.target.value);
   if ($('#zLock')) $('#zLock').onclick = () => lockGuide();
-  let S = []; try { S = await CITY.schools(); } catch (e) { feedback($('#sFb'), 'bad', '✘ Không tải được danh sách trường: ' + esc(e.message)); }
+  let S = [], loiDs = null; try { S = await CITY.schools(); } catch (e) { loiDs = e; feedback($('#sFb'), 'bad', '✘ Không tải được danh sách trường. ' + esc(CITY.loiDe(e)) + (mode === 'practice' ? '<br>👉 Em vẫn luyện tập được ngay: đã tự chọn <b>🙋 Thí sinh tự do</b> (bài luyện tập dùng câu hỏi có sẵn trong phần mềm).' : '<br>👉 Em có thể chọn <b>🙋 Thí sinh tự do</b>, hoặc báo thầy cô.')); }
   $('#zSch').innerHTML = `<option value="">– Chọn trường (${S.length}) –</option>` + S.map(s => `<option value="${esc(s._id)}">${esc(s.name)}</option>`).join('') + `<option value="${TSTD}">🙋 Thí sinh tự do</option>`;
   let roster = [], chosen = null, exams = [], pick = null;
   const fill = s => { chosen = s; $('#sName').value = s.name; $('#sSbd').value = s.sbd; $('#sLop').value = s.lop; $('#sSugg').innerHTML = ''; renderExams(); };
@@ -33,6 +33,7 @@ async function cityStart(mode, topic) {
     renderExams();
   }
   $('#zSch').onchange = onSchool;
+  if (loiDs && mode === 'practice') { $('#zSch').value = TSTD; onSchool(); }
   $('#zQ').oninput = () => locDanhSach($('#zQ'), $$('#zList .zex'));
   $('#sName').oninput = () => {
     chosen = null; if (!roster.length) return; ['#sSbd', '#sLop'].forEach(i => $(i).value = '');
@@ -55,7 +56,7 @@ async function cityStart(mode, topic) {
     if (preset && !pick) pick = 'EX_' + preset._id;
     if (!pick) pick = fit[0] ? 'EX_' + fit[0]._id : app[0] && app[0].id;
     $('#zList').innerHTML = (fit.length ? `<p class="zg">Đề của ${free ? 'các trường' : esc(CITY.schoolName(sid, S))} (${fit.length})</p>` + fit.map(e => `<label class="zex ${pick === 'EX_' + e._id ? 'on' : ''}"><input type="radio" name="zP" value="EX_${e._id}" ${pick === 'EX_' + e._id ? 'checked' : ''}><span><b>${esc(e.title)}</b><small>${esc(e.subject || '')} · Khối ${esc(e.grade || '')}${e.classes ? ' (' + esc(e.classes) + ')' : ''} · ${esc((e.date || '').split('-').reverse().join('/'))} · GV ${esc(e.teacher || '')}${free ? ' · ' + esc(CITY.schoolName(e.school, S)) : ''} · ${e.minutes}′ · ${e.nq} câu ${enLabel(e.en)}</small></span></label>`).join('') : `<p class="note">Chưa có đề nào phù hợp bộ lọc.</p>`) +
-      (app.length ? `<p class="zg">Đề có sẵn của phần mềm – KHTN 6, Chương I – III</p>` + app.map(t => `<label class="zex ${pick === t.id ? 'on' : ''}"><input type="radio" name="zP" value="${t.id}" ${pick === t.id ? 'checked' : ''}><span><b>${esc(t.name)}</b><small>${SET.en && SET.en.mode !== 'none' ? enLabel(SET.en) : ''}</small></span></label>`).join('') : '');
+      (app.length ? `<p class="zg">Đề có sẵn của phần mềm – KHTN 6, Chương mở đầu – Chương X</p>` + app.map(t => `<label class="zex ${pick === t.id ? 'on' : ''}"><input type="radio" name="zP" value="${t.id}" ${pick === t.id ? 'checked' : ''}><span><b>${esc(t.name)}</b><small>${SET.en && SET.en.mode !== 'none' ? enLabel(SET.en) : ''}</small></span></label>`).join('') : '');
     $$('#zList input').forEach(r => r.onchange = () => { pick = r.value; renderExams(); });
     if ($('#zQ') && $('#zQ').value) locDanhSach($('#zQ'), $$('#zList .zex'));
     const e = /^EX_/.test(pick || '') && exams.find(x => 'EX_' + x._id === pick);
@@ -204,7 +205,7 @@ const NET = {
   async fs(path, opt = {}, tok) {
     const h = { 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok;
     const r = await fetch(path, Object.assign({ headers: h }, opt)); const j = r.status === 204 ? {} : await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status)); return j;
+    if (!r.ok) { const m = (j.error && (j.error.status || j.error.message)) || (Array.isArray(j) && j[0] && j[0].error && j[0].error.status) || ('HTTP ' + r.status); throw new Error(/RESOURCE_EXHAUSTED/.test(m) && typeof CITY !== 'undefined' ? CITY.ERR.RESOURCE_EXHAUSTED : m); } return j;
   },
   /* ---- Google Sheets (Apps Script) ---- */
   async sheetGet(params) { const u = BK().sheetUrl; const q = new URLSearchParams(params).toString(); const r = await fetch(u + (u.includes('?') ? '&' : '?') + q); return r.json(); },
@@ -216,7 +217,7 @@ const NET = {
       if (k === 'sheets') { await NET.sheetPost({ action: 'add', rec }); return 'sent'; }
       const tok = await NET.anonToken();
       await NET.fs(`${NET.fsBase()}/results?documentId=${rec.id}`, { method: 'POST', body: JSON.stringify({ fields: { json: { stringValue: JSON.stringify(rec) }, topic: { stringValue: rec.topic }, mode: { stringValue: rec.mode }, score: { doubleValue: rec.score }, submitAt: { timestampValue: rec.submitAt }, school: { stringValue: rec.schoolId || 'TSTD' }, examSchool: { stringValue: rec.examSchool || 'APP' }, examOwner: { stringValue: rec.examOwner || '' } } }) }, tok);
-      await NET.fs(`${NET.fsBase()}/board?documentId=${rec.id}`, { method: 'POST', body: JSON.stringify({ fields: { topic: { stringValue: rec.topic }, mode: { stringValue: rec.mode }, key: { stringValue: rec.key || '' }, score: { doubleValue: rec.score }, dur: { integerValue: String(rec.dur) }, lop: { stringValue: rec.lop }, truong: { stringValue: rec.truong } } }) }, tok).catch(() => {});
+      if (!rec.khongTinh) await NET.fs(`${NET.fsBase()}/board?documentId=${rec.id}`, { method: 'POST', body: JSON.stringify({ fields: { topic: { stringValue: rec.topic }, mode: { stringValue: rec.mode }, key: { stringValue: rec.key || '' }, score: { doubleValue: rec.score }, dur: { integerValue: String(rec.dur) }, lop: { stringValue: rec.lop }, truong: { stringValue: rec.truong } } }) }, tok).catch(() => {});
       return 'sent';
     } catch (e) { const q = store.get('PDLA_KHTN6_outbox', []); q.push(rec); store.set('PDLA_KHTN6_outbox', q); return 'fail'; }
   },
@@ -224,8 +225,15 @@ const NET = {
     const k = NET.kind();
     if (k === 'sheets') { const j = await NET.sheetGet({ action: 'board', topic, mode }); return j.ok ? j.rows : null; }
     if (k === 'firebase') {
-      const tok = await NET.anonToken(), out = []; let page = '';
-      do { const j = await NET.fs(`${NET.fsBase()}/board?pageSize=1000${page ? '&pageToken=' + page : ''}`, {}, tok); (j.documents || []).forEach(d => { const f = d.fields || {}; const v = n => f[n] ? (f[n].stringValue ?? +(f[n].doubleValue ?? f[n].integerValue)) : ''; if (v('topic') === topic && v('mode') === mode) out.push({ id: d.name.split('/').pop(), key: v('key'), score: +v('score'), dur: +v('dur'), lop: v('lop'), truong: v('truong') }); }); page = j.nextPageToken || ''; } while (page);
+      /* Chỉ đọc các bài cùng đề, cùng chế độ (truy vấn có điều kiện) – trước đây đọc cả bảng nên rất tốn lượt đọc miễn phí của Firebase.
+         Kết quả được nhớ 10 phút trên máy để các lần nộp bài sau không phải đọc lại. */
+      const ck = 'PDLA_board_' + topic + '_' + mode, c = (() => { try { return JSON.parse(sessionStorage.getItem(ck)); } catch (_) { return null; } })();
+      if (c && Date.now() - c.t < 600000) return c.v;
+      const tok = await NET.anonToken(), out = [];
+      const eq = (f, v) => ({ fieldFilter: { field: { fieldPath: f }, op: 'EQUAL', value: { stringValue: v } } });
+      const j = await NET.fs(`${NET.fsBase()}:runQuery`, { method: 'POST', body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'board' }], where: { compositeFilter: { op: 'AND', filters: [eq('topic', topic), eq('mode', mode)] } }, limit: 3000 } }) }, tok);
+      (Array.isArray(j) ? j : []).filter(x => x.document).forEach(x => { const d = x.document, f = d.fields || {}; const v = n => f[n] ? (f[n].stringValue ?? +(f[n].doubleValue ?? f[n].integerValue)) : ''; out.push({ id: d.name.split('/').pop(), key: v('key'), score: +v('score'), dur: +v('dur'), lop: v('lop'), truong: v('truong'), khongTinh: f.khongTinh ? !!f.khongTinh.booleanValue : false }); });
+      try { sessionStorage.setItem(ck, JSON.stringify({ t: Date.now(), v: out })); } catch (_) {}
       return out;
     }
     return null;
@@ -264,7 +272,7 @@ const NET = {
     if (k === 'sheets') { const j = await NET.sheetGet({ action: count ? 'hit' : 'visits' }); return j.ok ? { total: j.total, today: j.today, server: true } : null; }
     if (k === 'firebase') {
       const tok = await NET.anonToken(), doc = `projects/${BK().fb.projectId}/databases/(default)/documents/stats/visits`;
-      if (count) await NET.fs(`${NET.fsBase()}:commit`, { method: 'POST', body: JSON.stringify({ writes: [{ transform: { document: doc, fieldTransforms: [{ fieldPath: 'total', increment: { integerValue: '1' } }, { fieldPath: day, increment: { integerValue: '1' } }] } }] }) }, tok);
+      if (count) await NET.fs(`${NET.fsBase()}:commit`, { method: 'POST', body: JSON.stringify({ writes: [{ transform: { document: doc, fieldTransforms: [{ fieldPath: 'total', increment: { integerValue: String(+count) } }, { fieldPath: day, increment: { integerValue: String(+count) } }] } }] }) }, tok);
       const j = await NET.fs(`${NET.fsBase()}/stats/visits`, {}, tok); const f = j.fields || {};
       return { total: +((f.total || {}).integerValue || 0), today: +((f[day] || {}).integerValue || 0), server: true };
     }
@@ -281,7 +289,14 @@ async function countVisit() {
   if (first) { loc.total++; loc.days[day] = (loc.days[day] || 0) + 1; store.set(LS_VIS, loc); }
   VISITS = { total: loc.total, today: loc.days[day] || 0, server: false };
   updVisits();
-  try { const s = await NET.hit(first); if (s) { VISITS = s; updVisits(); } } catch (_) {}
+  // Bộ đếm chung trên máy chủ. Nếu máy chủ tạm lỗi (ví dụ hết hạn mức) thì giữ số máy chủ gần nhất
+  // và cộng dồn lượt chưa gửi; lần sau kết nối được sẽ gửi bù, nên số lượt không bị tụt hay mất.
+  const SRV = 'PDLA_KHTN6_visits_srv', c = store.get(SRV, null), cho = (+store.get('PDLA_KHTN6_visits_pending', 0) || 0) + (first ? 1 : 0);
+  if (c) { VISITS = { total: c.total + cho, today: (c.day === day ? c.today : 0) + cho, server: true }; updVisits(); }
+  try {
+    const s = await NET.hit(cho);
+    if (s) { store.set('PDLA_KHTN6_visits_pending', 0); store.set(SRV, { total: s.total, today: s.today, day }); VISITS = s; updVisits(); }
+  } catch (_) { store.set('PDLA_KHTN6_visits_pending', cho); }
 }
 const visTotal = () => VISITS ? VISIT_BASE + VISITS.total : VISIT_BASE;
 function updVisits() { const b = $('#hdVisits'); if (b) b.innerHTML = `👁 <b>${visTotal().toLocaleString('vi-VN')}</b> <span class="hide-sm">${ui('visits')}</span>`; }

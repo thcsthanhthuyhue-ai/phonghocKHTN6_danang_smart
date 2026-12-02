@@ -24,7 +24,7 @@ async function cityLogin() {
     async function loadReg() {
       if (regLoaded) return; regLoaded = true;
       try { const S = await CITY.schools(); $('#rSch').innerHTML = `<option value="">– Chọn trường (${S.length}) –</option>` + S.map(s => `<option value="${esc(s._id)}">${esc(s.name)}</option>`).join(''); if (!S.length) fb('info', 'Quản trị tổng chưa tải danh sách trường lên.'); }
-      catch (e) { fb('bad', '✘ Không tải được danh sách trường: ' + esc(e.message)); regLoaded = false; }
+      catch (e) { fb('bad', '✘ Không tải được danh sách trường. ' + esc(CITY.loiDe(e))); regLoaded = false; }
     }
     $('#rSch').onchange = async () => {
       const sid = $('#rSch').value; $('#rName').disabled = true; if (!sid) return;
@@ -332,7 +332,7 @@ async function cSch(box, ctx) {
     try { const rows = await readTable(f, { name: /ten truong|^truong/, area: /phuong|xa|dia ban|dia chi/, stt: /^stt/ }, ['name']);
       if (!await cityReauth(`Cập nhật <b>${rows.length}</b> trường.`)) return;
       await CITY.commit(rows.map((r, i) => ({ path: 'schools/s_' + slugId(r.name), obj: { name: r.name, area: r.area, order: +r.stt || i + 1 } })));
-      CITY.clear('schools'); toast(`✔ Đã cập nhật ${rows.length} trường`); cSch(box, ctx);
+      localStorage.removeItem('PDLA_city_schools'); CITY.clear('schools'); await CITY.ghiDsTruong((await CITY.list('schools')).sort((a, b) => (a.order || 0) - (b.order || 0))).catch(() => {}); CITY.clear('schools'); toast(`✔ Đã cập nhật ${rows.length} trường`); cSch(box, ctx);
     } catch (er) { feedback($('#csFb'), 'bad', '✘ ' + esc(er.message)); }
   };
   $('#cdFile').onchange = async e => {
@@ -352,7 +352,7 @@ async function cSch(box, ctx) {
 }
 /* ---------- ⚙️ CÀI ĐẶT CHUNG (đề của phần mềm) ---------- */
 function cSet(box) {
-  box.innerHTML = `<p>Áp dụng cho <b>đề có sẵn của phần mềm</b> (Bài 5 – 15, Chương I – III) trên mọi máy. Đề của trường có cài đặt riêng khi đăng đề.</p><div class="form-grid">
+  box.innerHTML = `<p>Áp dụng cho <b>đề có sẵn của phần mềm</b> (Bài 1 – 55, Chương mở đầu – Chương X) trên mọi máy. Đề của trường có cài đặt riêng khi đăng đề.</p><div class="form-grid">
     <label>⏳ Kiểm tra (phút)<input type="number" id="gsM" value="${SET.testMinutes}"></label><label>📝 Luyện tập (phút)<input type="number" id="gsP" value="${SET.practiceMinutes || 45}"></label>
     <label>Rời màn hình tối đa (giây)<input type="number" id="gsG" value="${SET.graceSec}"></label>
     <label>🇬🇧 Phần tiếng Anh<select id="gsEn"><option value="none">Không có</option><option value="points">Theo số điểm</option><option value="count">Theo số câu</option></select></label><label>Mức<select id="gsEv"></select></label></div>
@@ -669,9 +669,10 @@ function liveProjector(s) {
   draw();
   if (s.cloud) PJ.t = setInterval(async () => {
     if (!PJ || !$('#proj.show')) { clearInterval(PJ && PJ.t); return; }
+    if (document.hidden) return; // màn chiếu đang ẩn: không đọc máy chủ, tiết kiệm lượt đọc
     try { const r = await LIVE.pull(s.id); if (!r) return; const curChanged = r.cur !== s.cur && Date.now() - (PJ.lastLocal || 0) > 3000, ansChanged = JSON.stringify(r.ans) !== JSON.stringify(s.ans);
       if (curChanged) { s.cur = r.cur; PJ.key = false; } if (ansChanged) s.ans = r.ans; if ((curChanged || ansChanged) && !document.querySelector('#ianal.show,#cres.show')) draw(); } catch (_) {}
-  }, 1500);
+  }, 3000);
 }
 /* ---------- APP GIÁO VIÊN (PWA) – mở bằng ?app=gv ---------- */
 let BIP = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); BIP = e; const b = document.getElementById('gvInst'); if (b) b.hidden = false; });

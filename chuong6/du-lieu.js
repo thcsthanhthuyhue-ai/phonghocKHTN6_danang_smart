@@ -49,10 +49,10 @@ tf: [
   [['Ở cơ thể đa bào, mọi tế bào đều giống nhau.', 'In multicellular organisms all cells are identical.'], false, 'H', ['Tế bào phân hoá.', 'Cells specialise.']],
   [['Vi khuẩn là cơ thể đơn bào.', 'Bacteria are unicellular.'], true, 'B', ['Đúng.', 'Correct.']],
   [['Cây xoài là cơ thể đa bào.', 'A mango tree is multicellular.'], true, 'B', ['Đúng.', 'Correct.']]]),
- TF(['Cây đậu: hạt nảy mầm, cây lớn lên, ra hoa, tạo quả; lá thoát hơi nước.', 'A bean plant: germinates, grows, flowers, fruits; leaves lose water vapour.'], [
+ TF(['Cây đậu: hạt nảy mầm, cây lớn lên, ra hoa, tạo quả; lá thoát hơi nước; lá cây hướng về phía có ánh sáng.', 'A bean plant: germinates, grows, flowers, fruits; leaves lose water vapour; leaves turn towards the light.'], [
   [['Cây lớn lên là đặc trưng sinh trưởng.', 'Growing is growth.'], true, 'B', ['Đúng.', 'Correct.']],
   [['Ra hoa, tạo quả liên quan đến sinh sản.', 'Flowering and fruiting relate to reproduction.'], true, 'H', ['Đúng.', 'Correct.']],
-  [['Thoát hơi nước là đặc trưng cảm ứng.', 'Losing water vapour is response.'], false, 'H', ['Đó là bài tiết.', 'It is excretion.']],
+  [['Thoát hơi nước là đặc trưng cảm ứng.', 'Losing water vapour is response.'], false, 'H', ['Thoát hơi nước không phải cảm ứng (cảm ứng là phản ứng của cơ thể với kích thích, như trinh nữ cụp lá khi bị chạm).', 'It is not response (response is reacting to a stimulus).']],
   [['Cây đậu không phải là vật sống vì không di chuyển.', 'A bean plant is not alive because it does not move.'], false, 'V', ['Vẫn có đủ đặc trưng sống.', 'It shows life processes.']]]),
  TF(['Bạn Hoa phân loại: vi khuẩn, nấm men, trùng biến hình vào nhóm đơn bào; nấm rơm, rêu, con giun vào nhóm đa bào.', 'Hoa sorts: bacteria, yeast, amoeba → unicellular; straw mushroom, moss, worm → multicellular.'], [
   [['Vi khuẩn xếp đúng.', 'Bacteria are correct.'], true, 'B', ['Đúng.', 'Correct.']],
@@ -61,12 +61,12 @@ tf: [
   [['Mọi loại nấm đều là đơn bào.', 'All fungi are unicellular.'], false, 'V', ['Nấm men đơn bào, nấm rơm đa bào.', 'Yeast single, mushrooms many cells.']]])
 ],
 sa: [
- SA('B', 'num', '6', ['Cơ thể sống có bao nhiêu đặc trưng: cảm ứng, sinh trưởng, sinh sản, hô hấp, bài tiết, dinh dưỡng?', 'How many life processes are listed: response, growth, reproduction, respiration, excretion, nutrition?'], ['<b>6</b>.', '<b>6</b>.']),
+ SA('B', 'set', '1246', ['Trong các ý sau, ý nào là đặc trưng của cơ thể sống: (1) sinh sản; (2) hô hấp; (3) có màu xanh; (4) cảm ứng; (5) di chuyển bằng bánh xe; (6) bài tiết? Ghi các ý đúng theo thứ tự tăng dần.', 'Which are life processes: (1) reproduction; (2) respiration; (3) being green; (4) response; (5) moving on wheels; (6) excretion? Write the numbers in increasing order.'], ['Đặc trưng sống: sinh sản, hô hấp, cảm ứng, bài tiết ⇒ <b>1246</b>.', '<b>1246</b>.']),
  SA('B', 'set', '13', ['Cơ thể đơn bào: (1) vi khuẩn; (2) cây lúa; (3) trùng giày; (4) con ếch. Ghi số tăng dần.', 'Unicellular: (1) bacterium; (2) rice; (3) paramecium; (4) frog. Increasing order.'], ['<b>13</b>.', '<b>13</b>.']),
  SA('H', 'set', '24', ['Cơ thể đa bào: (1) trùng roi; (2) cây cam; (3) nấm men; (4) con cá. Ghi số tăng dần.', 'Multicellular: (1) euglena; (2) orange tree; (3) yeast; (4) fish. Increasing order.'], ['<b>24</b>.', '<b>24</b>.']),
  SA('H', 'num', '1', ['Cơ thể trùng biến hình gồm bao nhiêu tế bào?', 'How many cells does an amoeba have?'], ['<b>1</b>.', '<b>1</b>.']),
  SA('V', 'num', '3', ['Hình ảnh: (1) 🪨 (2) 🚗 (3) 🐌 (4) 🪑. Số mấy là vật sống?', 'Which is living: (1) rock (2) car (3) snail (4) chair?'], ['Ốc sên (3).', 'Snail (3).'], { k: 'icons4', e: ['🪨', '🚗', '🐌', '🪑'] }),
- SA('V', 'num', '2', ['Hiện tượng: (1) lá cây thoát hơi nước; (2) em rụt tay khi chạm vật nóng; (3) cây ra hoa. Hiện tượng số mấy là cảm ứng?', '(1) leaf loses water; (2) you pull your hand from heat; (3) a plant flowers. Which is response?'], ['<b>2</b>.', '<b>2</b>.'])
+ SA('V', 'num', '2', ['Hiện tượng: (1) cây con lớn dần; (2) em rụt tay khi chạm vật nóng; (3) cây ra hoa. Hiện tượng số mấy là cảm ứng?', '(1) a seedling grows; (2) you pull your hand from heat; (3) a plant flowers. Which is response?'], ['Phản ứng với kích thích nóng ⇒ <b>2</b>.', '<b>2</b>.'])
 ]};
 
 BANKS.B23 = {
@@ -112,7 +112,7 @@ tf: [
   [['Hệ tiêu hoá bị bệnh không ảnh hưởng gì đến cơ thể.', 'It does not affect the body.'], false, 'H', ['Có ảnh hưởng.', 'It does.']]])
 ],
 sa: [
- SA('B', 'num', '5', ['Cơ thể đa bào có mấy cấp độ tổ chức (tế bào, mô, cơ quan, hệ cơ quan, cơ thể)?', 'How many levels (cell, tissue, organ, system, organism)?'], ['<b>5</b>.', '<b>5</b>.']),
+ SA('B', 'set', '25', ['Trong các ý sau, ý nào là cấp độ tổ chức của cơ thể đa bào: (1) phân tử nước; (2) mô; (3) quần thể; (4) hệ sinh thái; (5) cơ quan? Ghi các ý đúng theo thứ tự tăng dần.', 'Which are levels of organisation of a multicellular body: (1) water molecule; (2) tissue; (3) population; (4) ecosystem; (5) organ? Increasing order.'], ['Cấp độ tổ chức cơ thể: tế bào → mô → cơ quan → hệ cơ quan → cơ thể ⇒ <b>25</b>.', '<b>25</b>.']),
  SA('B', 'num', '2', ['Cây có hoa gồm mấy hệ cơ quan?', 'How many organ systems does a flowering plant have?'], ['Hệ chồi, hệ rễ: <b>2</b>.', '<b>2</b>.']),
  SA('H', 'set', '123', ['Thuộc hệ chồi: (1) thân; (2) lá; (3) hoa; (4) rễ. Ghi số tăng dần.', 'Shoot system: (1) stem; (2) leaf; (3) flower; (4) root. Increasing order.'], ['<b>123</b>.', '<b>123</b>.']),
  SA('H', 'num', '4', ['Trong hình, số mấy là rễ (thuộc hệ rễ)?', 'Which number is the root?'], ['<b>4</b>.', '<b>4</b>.'], { k: 'cay_hoa' }),
@@ -133,7 +133,7 @@ mc: [
  MC('V', ['Mẫu nước ao không thấy sinh vật nào dù kính đã chỉnh rõ. Nguyên nhân có thể là', 'No organisms seen though focused. Possible cause:'], [['lấy nước ở chỗ trong, không có váng.', 'water taken from a clear spot without scum.'], ['đèn quá sáng.', 'too much light.'], ['vật kính quá sạch.', 'objective too clean.'], ['lam kính quá mỏng.', 'slide too thin.']], ['Lấy ở chỗ có váng xanh.', 'Sample the scum.']),
  MC('V', ['Sinh vật đơn bào trong giọt nước di chuyển nhanh khỏi vùng nhìn. Em nên', 'The organism swims out of view. You should'], [['di chuyển nhẹ tiêu bản để theo dõi.', 'gently move the slide to follow it.'], ['vặn ốc to thật nhanh.', 'turn the coarse knob fast.'], ['tắt đèn.', 'switch off the light.'], ['đổ thêm nước lên lamen.', 'pour water on the coverslip.']], ['Di chuyển tiêu bản.', 'Move the slide.']),
  MC('V', ['Sau thực hành, việc nên làm là', 'After the practical you should'], [['rửa sạch dụng cụ, rửa tay.', 'clean equipment and wash hands.'], ['để nguyên lam kính trên kính hiển vi.', 'leave the slide on the stage.'], ['đổ nước ao vào bồn rửa mặt.', 'pour pond water into the face basin.'], ['mang mẫu về nhà.', 'take samples home.']], ['An toàn, vệ sinh.', 'Safety and hygiene.']),
- MC('H', ['Trong hình, sinh vật số mấy là cơ thể đơn bào? (1) 🌳 (2) 🦠 (3) 🐟 (4) 🐄', 'Which is unicellular? (1) tree (2) microbe (3) fish (4) cow'], [['Số (2).', 'Number (2).'], ['Số (1).', 'Number (1).'], ['Số (3).', 'Number (3).'], ['Số (4).', 'Number (4).']], ['Vi khuẩn đơn bào.', 'Bacteria are single cells.'], { k: 'icons4', e: ['🌳', '🦠', '🐟', '🐄'] })
+ MC('H', ['Trong hình, sinh vật số mấy là cơ thể đơn bào?', 'Which is unicellular? (1) tree (2) microbe (3) fish (4) cow'], [['Số (2).', 'Number (2).'], ['Số (1).', 'Number (1).'], ['Số (3).', 'Number (3).'], ['Số (4).', 'Number (4).']], ['Vi khuẩn đơn bào.', 'Bacteria are single cells.'], { k: 'icons4', e: ['🌳', 'VK', '🐟', '🐄'] })
 ],
 tf: [
  TF(['Các bước làm tiêu bản giọt nước ao.', 'Steps for a pond-water slide.'], [
@@ -163,12 +163,12 @@ tf: [
   [['Có thể chép hình từ bạn bên cạnh thay vì quan sát.', 'Copy a friend\'s drawing instead.'], false, 'V', ['Phải tự quan sát.', 'Observe yourself.']]])
 ],
 sa: [
- SA('B', 'num', '5', ['Làm tiêu bản giọt nước ao gồm mấy bước (lấy nước → nhỏ lên lam → đậy lamen → thấm nước → quan sát)?', 'How many steps (take → drop → cover → blot → observe)?'], ['<b>5</b>.', '<b>5</b>.']),
+ SA('B', 'set', '13', ['Khi làm tiêu bản giọt nước ao, việc nào làm đúng: (1) lấy nước ở chỗ có váng xanh; (2) ấn mạnh lamen cho dính chặt; (3) dùng giấy thấm hút bớt nước thừa ở mép lamen; (4) quan sát ngay ở vật kính 100x? Ghi các ý đúng theo thứ tự tăng dần.', 'Making a pond-water slide, which are correct: (1) sample the green scum; (2) press the coverslip hard; (3) blot extra water at the edge; (4) start at 100x? Increasing order.'], ['Đúng: (1), (3) ⇒ <b>13</b>. Đặt lamen nhẹ nhàng để tránh bọt khí; quan sát ở vật kính 10x trước.', '<b>13</b>.']),
  SA('H', 'num', '400', ['Thị kính 10x, vật kính 40x. Độ phóng đại bằng bao nhiêu?', 'Eyepiece 10x, objective 40x. Magnification?'], ['<b>400</b>.', '<b>400</b>.']),
  SA('H', 'set', '12', ['Sinh vật đơn bào: (1) trùng roi; (2) trùng giày; (3) cây cải; (4) thuỷ tức. Ghi số tăng dần.', 'Unicellular: (1) euglena; (2) paramecium; (3) cabbage; (4) hydra. Increasing order.'], ['<b>12</b>.', '<b>12</b>.']),
  SA('B', 'num', '1', ['Dụng cụ: (1) kính hiển vi; (2) thước dây; (3) nhiệt kế. Số mấy dùng quan sát trùng giày?', 'Tools: (1) microscope; (2) tape; (3) thermometer. Which?'], ['<b>1</b>.', '<b>1</b>.']),
  SA('V', 'num', '100', ['Thị kính 10x, vật kính 10x. Độ phóng đại?', 'Eyepiece 10x, objective 10x?'], ['<b>100</b>.', '<b>100</b>.']),
- SA('V', 'num', '2', ['Hình ảnh (1) 🌳 (2) 🦠 (3) 🐟 (4) 🐄: số mấy là cơ thể đơn bào?', 'Which is unicellular?'], ['<b>2</b>.', '<b>2</b>.'], { k: 'icons4', e: ['🌳', '🦠', '🐟', '🐄'] })
+ SA('V', 'num', '2', ['Trong hình, sinh vật số mấy là cơ thể đơn bào?', 'Which is unicellular?'], ['<b>2</b>.', '<b>2</b>.'], { k: 'icons4', e: ['🌳', 'VK', '🐟', '🐄'] })
 ]};
 
 Object.assign(BANKS.B22, { mt: [MT(['Ghép hiện tượng với đặc trưng sống.', 'Match example to life process.'], [[['Trinh nữ cụp lá', 'Mimosa folds'], ['Cảm ứng', 'Response']], [['Cây con lớn lên', 'Seedling grows'], ['Sinh trưởng', 'Growth']], [['Gà đẻ trứng', 'Hen lays eggs'], ['Sinh sản', 'Reproduction']], [['Đổ mồ hôi', 'Sweating'], ['Bài tiết', 'Excretion']]])], cl: [CL(['Đơn bào hay đa bào?', 'Unicellular or multicellular?'], [['Đơn bào', 'Unicellular'], ['Đa bào', 'Multicellular']], [[['Vi khuẩn', 'Bacterium'], 0], [['Trùng roi', 'Euglena'], 0], [['Cây lúa', 'Rice'], 1], [['Con chó', 'Dog'], 1]])], fl: [FL(['Cơ thể chỉ gồm một tế bào gọi là cơ thể ___.', 'An organism of one cell is ___.'], ['đơn bào', 'unicellular'])] });

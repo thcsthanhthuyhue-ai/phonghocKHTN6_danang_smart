@@ -27,7 +27,7 @@
 /* ===== Kịch bản riêng của bài – sửa nội dung trực tiếp ở đây ===== */
 
 sapXep($('#o1'), ['Giới', 'Ngành', 'Lớp', 'Bộ', 'Họ', 'Chi (giống)', 'Loài']);
-sortGame($('#g1'), [{ t: '🦠 Vi khuẩn lao', bin: 0 }, { t: '🧫 Vi khuẩn lactic', bin: 0 }, { t: '🟢 Trùng roi', bin: 1 }, { t: '🌊 Tảo lục đơn bào', bin: 1 }, { t: '🍄 Nấm rơm', bin: 2 }, { t: '🍞 Nấm men', bin: 2 }, { t: '🌾 Cây lúa', bin: 3 }, { t: '🌿 Cây dương xỉ', bin: 3 }, { t: '🐟 Cá chép', bin: 4 }, { t: '🐝 Con ong', bin: 4 }], ['Khởi sinh', 'Nguyên sinh', 'Nấm', 'Thực vật', 'Động vật']);
+sortGame($('#g1'), [{ t: 'Vi khuẩn lao', bin: 0 }, { t: '🧫 Vi khuẩn lactic', bin: 0 }, { t: '🟢 Trùng roi', bin: 1 }, { t: '🌊 Tảo lục đơn bào', bin: 1 }, { t: '🍄 Nấm rơm', bin: 2 }, { t: '🍞 Nấm men', bin: 2 }, { t: '🌾 Cây lúa', bin: 3 }, { t: '🌿 Cây dương xỉ', bin: 3 }, { t: '🐟 Cá chép', bin: 4 }, { t: '🐝 Con ong', bin: 4 }], ['Khởi sinh', 'Nguyên sinh', 'Nấm', 'Thực vật', 'Động vật']);
 khoaLP($('#k1'), { q: 'Có chân không?', c: [
   { t: 'Có chân', n: { q: 'Có cánh không?', c: [{ t: 'Có cánh', n: 'Con chim bồ câu' }, { t: 'Không có cánh', n: { q: 'Có 4 chân hay 8 chân?', c: [{ t: '4 chân', n: 'Con mèo' }, { t: '8 chân', n: 'Con nhện' }] } }] } },
   { t: 'Không có chân', n: { q: 'Sống ở nước hay trên cạn?', c: [{ t: 'Sống ở nước, có vây', n: 'Con cá' }, { t: 'Sống trên cạn', n: 'Con giun đất' }] } }] },

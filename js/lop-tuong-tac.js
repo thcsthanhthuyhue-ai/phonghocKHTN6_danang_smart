@@ -322,7 +322,7 @@ async function openScanner(s) {
   const setK = k => { SCAN.k = s.cur = k; SCAN.hist = {}; SCAN.lastLocal = Date.now(); LIVE.push(s, 'cur'); drawList(); };
   $('#scPrev').onclick = () => { if (SCAN.k > 0) setK(SCAN.k - 1); };
   $('#scNext').onclick = () => { if (SCAN.k < N - 1) { setK(SCAN.k + 1); ping(); } };
-  if (s.cloud) SCAN.poll = setInterval(async () => { if (!SCAN || Date.now() - SCAN.lastLocal < 3000) return; try { const r = await LIVE.pull(s.id); if (r && SCAN && r.cur !== SCAN.k) { SCAN.k = s.cur = r.cur; SCAN.hist = {}; drawList(); ping(); } } catch (_) {} }, 2000);
+  if (s.cloud) SCAN.poll = setInterval(async () => { if (!SCAN || document.hidden || Date.now() - SCAN.lastLocal < 3000) return; try { const r = await LIVE.pull(s.id); if (r && SCAN && r.cur !== SCAN.k) { SCAN.k = s.cur = r.cur; SCAN.hist = {}; drawList(); ping(); } } catch (_) {} }, 4000);
   $('#scEnd').onclick = () => { close(); cardResults(s); };
   drawList();
   try {
@@ -509,7 +509,7 @@ const CITY = {
   },
   doc(d) { if (!d || !d.fields) return null; const o = { _id: d.name.split('/').pop() }; Object.keys(d.fields).forEach(k => o[k] = CITY.dec(d.fields[k])); return o; },
   /* ---------- gọi API ---------- */
-  ERR: { EMAIL_EXISTS: 'Email này đã được đăng ký.', EMAIL_NOT_FOUND: 'Email chưa được đăng ký.', INVALID_PASSWORD: 'Sai mật khẩu.', INVALID_LOGIN_CREDENTIALS: 'Sai email hoặc mật khẩu.', USER_DISABLED: 'Tài khoản đã bị khoá.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Thử quá nhiều lần – vui lòng đợi vài phút.', WEAK_PASSWORD: 'Mật khẩu quá yếu (tối thiểu 6 kí tự).', INVALID_EMAIL: 'Email không hợp lệ.', OPERATION_NOT_ALLOWED: 'Chưa bật đăng nhập Email/Mật khẩu trong Firebase (Authentication → Sign-in method).', PERMISSION_DENIED: 'Không có quyền thực hiện thao tác này.', ALREADY_EXISTS: 'Dữ liệu đã tồn tại.', CREDENTIAL_TOO_OLD_LOGIN_AGAIN: 'Vui lòng đăng nhập lại rồi thử lại.', TOKEN_EXPIRED: 'Phiên đăng nhập hết hạn – vui lòng đăng nhập lại.' },
+  ERR: { RESOURCE_EXHAUSTED: 'Máy chủ đã dùng hết lượt truy cập miễn phí trong ngày (hạn mức của Firebase). Lượt mới được cấp lại khoảng 15 giờ chiều (giờ Việt Nam). Trong lúc chờ, em vẫn luyện tập được ở chế độ không cần mạng; giáo viên có thể nâng cấp Firebase lên gói trả theo mức dùng (Blaze) để không bị giới hạn.', EMAIL_EXISTS: 'Email này đã được đăng ký.', EMAIL_NOT_FOUND: 'Email chưa được đăng ký.', INVALID_PASSWORD: 'Sai mật khẩu.', INVALID_LOGIN_CREDENTIALS: 'Sai email hoặc mật khẩu.', USER_DISABLED: 'Tài khoản đã bị khoá.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Thử quá nhiều lần – vui lòng đợi vài phút.', WEAK_PASSWORD: 'Mật khẩu quá yếu (tối thiểu 6 kí tự).', INVALID_EMAIL: 'Email không hợp lệ.', OPERATION_NOT_ALLOWED: 'Chưa bật đăng nhập Email/Mật khẩu trong Firebase (Authentication → Sign-in method).', PERMISSION_DENIED: 'Không có quyền thực hiện thao tác này.', ALREADY_EXISTS: 'Dữ liệu đã tồn tại.', CREDENTIAL_TOO_OLD_LOGIN_AGAIN: 'Vui lòng đăng nhập lại rồi thử lại.', TOKEN_EXPIRED: 'Phiên đăng nhập hết hạn – vui lòng đăng nhập lại.' },
   err(m) { const k = String(m || '').split(/[ :]/)[0]; return new Error(CITY.ERR[k] || CITY.ERR[m] || m || 'Lỗi kết nối'); },
   async idt(ep, body) {
     const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${ep}?key=${CITY.key()}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Firebase-Locale': 'vi' }, body: JSON.stringify(body) });
@@ -571,7 +571,19 @@ const CITY = {
   _c: {},
   async cached(k, f, ms = 300000) { const c = CITY._c[k]; if (c && Date.now() - c.t < ms) return c.v; const v = await f(); CITY._c[k] = { t: Date.now(), v }; return v; },
   clear(k) { if (k) delete CITY._c[k]; else CITY._c = {}; },
-  async schools() { return CITY.cached('schools', async () => (await CITY.list('schools')).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(b.name, 'vi'))); },
+  /* Danh sách trường ít thay đổi: nhớ trên máy 12 giờ; nếu máy chủ lỗi (hết lượt đọc miễn phí…) thì dùng bản đã nhớ */
+  async schools() { return CITY.cached('schools', async () => {
+    const LK = 'PDLA_city_schools', old = (() => { try { return JSON.parse(localStorage.getItem(LK)); } catch (_) { return null; } })();
+    if (old && Date.now() - old.t < 43200000 && old.v && old.v.length) return old.v;
+    try {
+      /* Ưu tiên đọc 1 tài liệu gộp config/schools (1 lượt đọc) thay vì đọc từng trường (mỗi trường 1 lượt) */
+      let v = null; try { const d = await CITY.get('config/schools'); if (d && d.json) v = JSON.parse(d.json); } catch (e) { if (/RESOURCE_EXHAUSTED/.test(e.status || '')) throw e; }
+      if (!v || !v.length) { v = (await CITY.list('schools')).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(b.name, 'vi')); if (CITY.isSuper && CITY.isSuper()) CITY.ghiDsTruong(v).catch(() => {}); }
+      try { localStorage.setItem(LK, JSON.stringify({ t: Date.now(), v })); } catch (_) {} return v; }
+    catch (e) { if (old && old.v && old.v.length) return old.v; throw new Error(CITY.loiDe(e)); } }); },
+  async ghiDsTruong(v) { return CITY.set('config/schools', { json: JSON.stringify(v.map(x => ({ _id: x._id, name: x.name, area: x.area || '', order: x.order || 0 }))), count: v.length, updatedAt: new Date().toISOString() }); },
+  /* Đổi lỗi kĩ thuật của Firebase thành lời dễ hiểu */
+  loiDe(e) { const m = String(e && e.message || e); return /RESOURCE_EXHAUSTED|quota/i.test(m) ? CITY.ERR.RESOURCE_EXHAUSTED : m; },
   schoolName(id, list) { if (id === TSTD) return 'Thí sinh tự do'; if (id === 'APP') return 'Đề của phần mềm'; const s = (list || (CITY._c.schools && CITY._c.schools.v) || []).find(x => x._id === id); return s ? s.name : id; },
   async dir(sid) { return CITY.cached('dir_' + sid, async () => (await CITY.query('dir', [['school', '==', sid]])).sort((a, b) => a.name.localeCompare(b.name, 'vi'))); },
   async claims(sid) { return CITY.cached('claims_' + sid, async () => CITY.query('claims', [['school', '==', sid]]), 30000); },
