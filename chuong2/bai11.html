@@ -159,7 +159,7 @@ svg text{font-family:"Segoe UI",Roboto,Arial,sans-serif}
 </nav>
 <main>
 <section class="tab on" id="t1">
-  <div class="card goal"><h2>Nhiệm vụ</h2><p style="margin:0">① Úp cốc thuỷ tinh lên hai cây nến đang cháy – một cốc to, một cốc nhỏ. Nến nào tắt trước? Vì sao? ② Đưa <b>que đóm còn tàn đỏ</b> vào lọ chứa khí oxygen và lọ chứa không khí – quan sát.</p></div>
+  <div class="card goal"><h2>Nhiệm vụ</h2><p style="margin:0">① Úp cốc thuỷ tinh lên <b>hai cây nến giống nhau</b> đang cháy – một cốc to, một cốc nhỏ. Nến nào tắt trước? Vì sao? ② Đưa <b>que đóm còn tàn đỏ</b> vào lọ chứa khí oxygen và lọ chứa không khí – quan sát.</p></div>
   <div class="grid2">
     <div class="card"><svg id="cd" class="stage" viewBox="0 0 640 360"></svg>
       <div class="row"><button class="btn main" id="cdGo">⬇ Úp cốc lên hai cây nến</button><button class="btn ghost" id="cdReset">↻ Làm lại</button></div>
@@ -205,7 +205,7 @@ svg text{font-family:"Segoe UI",Roboto,Arial,sans-serif}
   <div class="grid2">
     <div class="card"><svg id="city" class="stage" viewBox="0 0 640 360"></svg>
       <div class="row"><span class="big" id="aqiV">0</span><span class="status" id="aqiS"></span></div>
-      <div class="bar"><i id="aqiBar"></i></div><p class="hint">AQI: 0–50 tốt · 51–100 trung bình · 101–150 kém · 151–200 xấu · trên 200 rất xấu</p></div>
+      <div class="bar"><i id="aqiBar"></i></div><p class="hint"><b>AQI là gì?</b> AQI (Air Quality Index) là <b>chỉ số chất lượng không khí</b>, dùng để đo mức độ sạch hay ô nhiễm của không khí và cảnh báo tác động đến sức khoẻ con người tại một thời điểm, khu vực nhất định. <b>Chỉ số càng cao thì mức độ ô nhiễm và rủi ro sức khoẻ càng lớn.</b></p><p class="hint">AQI: 0–50 tốt · 51–100 trung bình · 101–150 kém · 151–200 xấu · trên 200 rất xấu</p></div>
     <div class="card">
       <h3>🏭 Nguồn gây ô nhiễm</h3><div class="chips" id="src"></div>
       <h3>🌱 Biện pháp bảo vệ</h3><div class="chips" id="fix"></div>
@@ -414,7 +414,7 @@ function matchGame(box, rows, opts) {
   const sc = document.createElement('span'); sc.className = 'score';
   chk.onclick = () => {
     let k = 0;
-    $$('.mrow', box).forEach(r => { const ok = $('select', r).value === r.dataset.a; r.classList.toggle('ok', ok); r.classList.toggle('no', !ok); $('.mk', r).textContent = ok ? '✔' : '✘'; if (ok) k++; });
+    $$('.mrow', box).forEach(r => { const ok = r.dataset.a.split('|').includes($('select', r).value); r.classList.toggle('ok', ok); r.classList.toggle('no', !ok); $('.mk', r).textContent = ok ? '✔' : '✘'; if (ok) k++; });
     sc.textContent = `Đúng ${k}/${rows.length}`; if (k === rows.length) toast('Xuất sắc! Nối đúng tất cả.');
   };
   row.append(chk, sc); box.appendChild(row);

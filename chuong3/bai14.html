@@ -389,7 +389,7 @@ function matchGame(box, rows, opts) {
   const sc = document.createElement('span'); sc.className = 'score';
   chk.onclick = () => {
     let k = 0;
-    $$('.mrow', box).forEach(r => { const ok = $('select', r).value === r.dataset.a; r.classList.toggle('ok', ok); r.classList.toggle('no', !ok); $('.mk', r).textContent = ok ? '✔' : '✘'; if (ok) k++; });
+    $$('.mrow', box).forEach(r => { const ok = r.dataset.a.split('|').includes($('select', r).value); r.classList.toggle('ok', ok); r.classList.toggle('no', !ok); $('.mk', r).textContent = ok ? '✔' : '✘'; if (ok) k++; });
     sc.textContent = `Đúng ${k}/${rows.length}`; if (k === rows.length) toast('Xuất sắc! Nối đúng tất cả.');
   };
   row.append(chk, sc); box.appendChild(row);

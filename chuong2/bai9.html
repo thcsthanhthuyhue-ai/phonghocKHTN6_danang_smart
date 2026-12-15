@@ -202,7 +202,7 @@ svg text{font-family:"Segoe UI",Roboto,Arial,sans-serif}
       <h3>1. Chọn chất</h3>
       <div class="seg" id="exSub"><button data-v="salt" class="on">🧂 Muối ăn</button><button data-v="sugar">🍬 Đường</button><button data-v="sand">🏖 Cát</button><button data-v="wax">🕯 Nến (paraffin)</button></div>
       <h3>2. Thao tác</h3>
-      <div class="row"><button class="btn" id="aLook">👀 Quan sát</button><button class="btn" id="aWater">💧 Hoà vào nước</button><button class="btn warm" id="aHeat">🔥 Đun nóng</button><button class="btn ghost" id="aReset">↻ Làm lại</button></div>
+      <div class="row"><button class="btn" id="aLook">👀 Quan sát</button><button class="btn" id="aWater">💧 Hoà vào nước</button><button class="btn warm" id="aHeat">🔥 Đun nóng</button><button class="btn warm" id="aHeat2" style="display:none">🔥 Đun tiếp</button><button class="btn ghost" id="aReset">↻ Làm lại</button></div>
       <div class="fb" id="exFb"></div>
       <h3>3. Hiện tượng thuộc loại tính chất nào?</h3>
       <div class="row"><button class="btn ghost" id="kVL">Tính chất vật lí</button><button class="btn ghost" id="kHH">Tính chất hoá học</button></div>
@@ -210,7 +210,7 @@ svg text{font-family:"Segoe UI",Roboto,Arial,sans-serif}
     </div>
   </div>
   <div class="card"><h2>📋 Bảng kết quả</h2><div class="tablewrap"><table class="data tbl-res" id="exTbl"><tr><th>Chất</th><th>Thao tác</th><th>Hiện tượng</th><th>Loại tính chất</th></tr></table></div>
-  <p class="note">Ghi nhớ: Khi đun nóng, <b>đường</b> chảy lỏng, sau đó chuyển màu vàng → nâu → đen và có mùi khét: đã tạo thành <b>chất mới</b> (than) ⇒ tính chất hoá học. <b>Muối ăn</b> và <b>cát</b> không biến đổi; <b>nến</b> chỉ nóng chảy (vẫn là paraffin) ⇒ tính chất vật lí.</p></div>
+  <p class="note">Ghi nhớ: Khi đun nóng, <b>đường</b> chảy lỏng ⇒ <b>tính chất vật lí</b> (chỉ thay đổi trạng thái, không có sự thay đổi về chất). Tiếp tục đun nóng, đường chuyển màu vàng → nâu → đen và có mùi khét: đã tạo thành <b>chất mới</b> (than) ⇒ <b>tính chất hoá học</b>. <b>Muối ăn</b> và <b>cát</b> không biến đổi; <b>nến</b> chỉ nóng chảy (vẫn là paraffin) ⇒ tính chất vật lí.</p></div>
   <div class="card safety"><h2>⚠️ An toàn khi làm thí nghiệm thật</h2><ul class="tight"><li>Dùng kẹp ống nghiệm, hơ đều ống nghiệm trước khi đun tập trung; miệng ống nghiệm không hướng vào người.</li><li>Tắt đèn cồn bằng nắp, <b>không thổi</b>. Không nếm hoá chất trong phòng thí nghiệm.</li></ul></div>
 </section>
 
@@ -412,7 +412,7 @@ function matchGame(box, rows, opts) {
   const sc = document.createElement('span'); sc.className = 'score';
   chk.onclick = () => {
     let k = 0;
-    $$('.mrow', box).forEach(r => { const ok = $('select', r).value === r.dataset.a; r.classList.toggle('ok', ok); r.classList.toggle('no', !ok); $('.mk', r).textContent = ok ? '✔' : '✘'; if (ok) k++; });
+    $$('.mrow', box).forEach(r => { const ok = r.dataset.a.split('|').includes($('select', r).value); r.classList.toggle('ok', ok); r.classList.toggle('no', !ok); $('.mk', r).textContent = ok ? '✔' : '✘'; if (ok) k++; });
     sc.textContent = `Đúng ${k}/${rows.length}`; if (k === rows.length) toast('Xuất sắc! Nối đúng tất cả.');
   };
   row.append(chk, sc); box.appendChild(row);
@@ -438,10 +438,10 @@ sortGame($('#g2'), [
     'Lốp xe đạp': `<circle cx="300" cy="150" r="110" fill="none" stroke="#263238" stroke-width="26"/><circle cx="300" cy="150" r="90" fill="none" stroke="#90a4ae" stroke-width="4"/><circle cx="300" cy="150" r="10" fill="#607d8b"/>`,
     'Ấm đun nước': `<ellipse cx="300" cy="190" rx="120" ry="70" fill="#cfd8dc" stroke="#546e7a" stroke-width="4"/><rect x="250" y="95" width="100" height="40" rx="10" fill="#b0bec5" stroke="#546e7a" stroke-width="4"/><path d="M420 180 l70 -50" stroke="#546e7a" stroke-width="14" stroke-linecap="round"/><path d="M240 100 Q300 30 360 100" fill="none" stroke="#3e2723" stroke-width="10"/>`,
     'Ruột bút chì': `<polygon points="80,130 470,130 540,150 470,170 80,170" fill="#fbc02d" stroke="#8d6e63" stroke-width="3"/><polygon points="500,140 540,150 500,160" fill="#212121"/><text x="300" y="230" font-size="20" text-anchor="middle">vỏ gỗ – ruột màu đen</text>`,
-    'Cây mía': `<g stroke="#558b2f" stroke-width="22" stroke-linecap="round"><line x1="260" y1="280" x2="300" y2="40"/><line x1="330" y1="280" x2="350" y2="60"/></g><g stroke="#33691e" stroke-width="3"><line x1="250" y1="200" x2="305" y2="200"/><line x1="265" y1="120" x2="315" y2="120"/></g>`
+    'Đinh sắt': `<rect x="120" y="105" width="34" height="90" rx="6" fill="#78909c" stroke="#455a64" stroke-width="4"/><rect x="150" y="136" width="330" height="28" fill="#90a4ae" stroke="#455a64" stroke-width="4"/><polygon points="478,136 540,150 478,164" fill="#90a4ae" stroke="#455a64" stroke-width="4"/><text x="300" y="250" font-size="20" text-anchor="middle">🔩 đinh làm bằng sắt</text>`
   };
-  const rows = [['Lõi dây điện', 'Đồng'], ['Cốc thuỷ tinh', 'Thuỷ tinh'], ['Lốp xe đạp', 'Cao su'], ['Ấm đun nước', 'Nhôm'], ['Ruột bút chì', 'Than chì'], ['Cây mía', 'Đường (saccharose)']];
-  matchGame($('#m1'), rows, ['Đồng', 'Thuỷ tinh', 'Cao su', 'Nhôm', 'Than chì', 'Đường (saccharose)']);
+  const rows = [['Lõi dây điện', 'Đồng'], ['Cốc thuỷ tinh', 'Thuỷ tinh'], ['Lốp xe đạp', 'Cao su'], ['Ấm đun nước', 'Nhôm'], ['Ruột bút chì', 'Than chì'], ['Đinh sắt', 'Sắt']];
+  matchGame($('#m1'), rows, ['Đồng', 'Thuỷ tinh', 'Cao su', 'Nhôm', 'Than chì', 'Sắt']);
   function show(name) { svg.innerHTML = `<rect width="600" height="300" fill="#fbf6ea"/>` + (ART[name] || ''); $('#objCap').textContent = name; }
   $$('#m1 .mrow').forEach(r => { r.addEventListener('click', () => show($('div', r).textContent)); $('select', r).addEventListener('focus', () => show($('div', r).textContent)); });
   show('Lõi dây điện');
@@ -452,7 +452,8 @@ sortGame($('#g2'), [
   const svg = $('#ex');
   const SUB = {
     salt: { name: 'Muối ăn', col: '#ffffff', look: 'Chất rắn, dạng hạt, màu trắng, không mùi, vị mặn.', water: ['Muối tan hết trong nước, tạo nước muối trong suốt.', 'VL'], heat: ['Muối không chảy, không đổi màu (muối nóng chảy ở khoảng 801 °C – cao hơn nhiều so với ngọn lửa đèn cồn).', 'VL'], heatCols: ['#ffffff'] },
-    sugar: { name: 'Đường', col: '#fffdf5', look: 'Chất rắn, dạng hạt, màu trắng, không mùi, vị ngọt.', water: ['Đường tan hết trong nước, tạo nước đường trong suốt.', 'VL'], heat: ['Đường chảy lỏng, chuyển vàng → nâu → đen, có mùi khét: tạo thành than và hơi nước (chất mới).', 'HH'], heatCols: ['#fffdf5', '#f6d365', '#c47f1a', '#5d3a12', '#1b1b1b'] },
+    sugar: { name: 'Đường', col: '#fffdf5', look: 'Chất rắn, dạng hạt, màu trắng, không mùi, vị ngọt.', water: ['Đường tan hết trong nước, tạo nước đường trong suốt.', 'VL'], heat: ['Đường chảy lỏng (nóng chảy): chỉ thay đổi trạng thái, vẫn là đường, chưa có chất mới.', 'VL'], heatCols: ['#fffdf5', '#fffbe6', '#fff8d6'],
+             heat2: ['Tiếp tục đun: đường chuyển màu vàng → nâu → đen, có mùi khét: tạo thành than và hơi nước (chất mới).', 'HH'], heat2Cols: ['#f6d365', '#c47f1a', '#5d3a12', '#1b1b1b'] },
     sand: { name: 'Cát', col: '#e0c48c', look: 'Chất rắn, dạng hạt nhỏ, màu vàng nâu, không mùi.', water: ['Cát không tan, lắng xuống đáy cốc.', 'VL'], heat: ['Cát không biến đổi.', 'VL'], heatCols: ['#e0c48c'] },
     wax: { name: 'Nến (paraffin)', col: '#fff3e0', look: 'Chất rắn, màu trắng ngà, mềm, không mùi.', water: ['Nến không tan, nổi trên mặt nước.', 'VL'], heat: ['Nến nóng chảy thành chất lỏng trong suốt; để nguội lại đông đặc – vẫn là paraffin, không tạo chất mới.', 'VL'], heatCols: ['#fff3e0', '#ffe0b2', '#fff8e1'] }
   };
@@ -489,18 +490,21 @@ sortGame($('#g2'), [
     const tr = document.createElement('tr'); tr.innerHTML = `<td>${SUB[cur].name}</td><td>${act}</td><td style="text-align:left">${text}</td><td class="pend">?</td>`;
     tr.dataset.k = kind || ''; $('#exTbl').appendChild(tr);
   }
-  $$('#exSub button').forEach(b => b.onclick = () => { $$('#exSub button').forEach(x => x.classList.toggle('on', x === b)); cur = b.dataset.v; last = null; stop && stop(); draw('look'); $('#exStatus').textContent = 'Đã chọn: ' + SUB[cur].name; $('#exFb').className = 'fb'; $('#kFb').className = 'fb'; });
+  $$('#exSub button').forEach(b => b.onclick = () => { $$('#exSub button').forEach(x => x.classList.toggle('on', x === b)); cur = b.dataset.v; syncHeat2(); last = null; stop && stop(); draw('look'); $('#exStatus').textContent = 'Đã chọn: ' + SUB[cur].name; $('#exFb').className = 'fb'; $('#kFb').className = 'fb'; });
   $('#aLook').onclick = () => { stop && stop(); draw('look'); last = ['Quan sát', SUB[cur].look, 'VL']; feedback($('#exFb'), 'info', '👀 ' + SUB[cur].look); addRow(...last); $('#kFb').className = 'fb'; };
   $('#aWater').onclick = () => { stop && stop(); draw('water'); last = ['Hoà vào nước', ...SUB[cur].water]; feedback($('#exFb'), 'info', '💧 ' + SUB[cur].water[0]); addRow(...last); $('#kFb').className = 'fb'; };
-  $('#aHeat').onclick = () => {
-    stop && stop(); const cols = SUB[cur].heatCols; let t = 0;
+  const syncHeat2 = () => { $('#aHeat2').style.display = SUB[cur].heat2 ? '' : 'none'; };
+  function heat(stage2) {
+    const S = SUB[cur]; if (stage2 && !S.heat2) return;
+    stop && stop(); const cols = stage2 ? S.heat2Cols : S.heatCols, res = stage2 ? S.heat2 : S.heat, act = stage2 ? 'Đun tiếp' : 'Đun nóng'; let t = 0;
     $('#exStatus').textContent = '🔥 Đang đun…'; feedback($('#exFb'), 'info', 'Đang đun nóng, hãy quan sát…'); $('#kFb').className = 'fb';
     stop = loop(dt => {
       t += dt; const k = Math.min(cols.length - 1, Math.floor(t / 1.2));
       draw('heat', cols[k]);
-      if (t > cols.length * 1.2 + .3) { stop(); stop = null; draw('heat', cols[cols.length - 1]); last = ['Đun nóng', ...SUB[cur].heat]; feedback($('#exFb'), 'info', '🔥 ' + SUB[cur].heat[0]); $('#exStatus').textContent = 'Đun xong.'; addRow(...last); }
+      if (t > cols.length * 1.2 + .3) { stop(); stop = null; draw('heat', cols[cols.length - 1]); last = [act, ...res]; feedback($('#exFb'), 'info', '🔥 ' + res[0] + (!stage2 && S.heat2 ? ' Bấm <b>"🔥 Đun tiếp"</b> để tiếp tục đun.' : '')); $('#exStatus').textContent = 'Đun xong.'; addRow(...last); }
     });
-  };
+  }
+  $('#aHeat').onclick = () => heat(false); $('#aHeat2').onclick = () => heat(true);
   function judge(k) {
     if (!last) { feedback($('#kFb'), 'bad', 'Hãy thực hiện một thao tác trước.'); return; }
     const ok = last[2] === k;
@@ -510,7 +514,7 @@ sortGame($('#g2'), [
   }
   $('#kVL').onclick = () => judge('VL'); $('#kHH').onclick = () => judge('HH');
   $('#aReset').onclick = () => { stop && stop(); tblKeys.clear(); $$('#exTbl tr').slice(1).forEach(r => r.remove()); last = null; draw('look'); $('#exFb').className = 'fb'; $('#kFb').className = 'fb'; };
-  draw('look');
+  syncHeat2(); draw('look');
 })();
 
 /* ===== TAB 4 ===== */

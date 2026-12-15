@@ -181,7 +181,7 @@ svg text{font-family:"Segoe UI",Roboto,Arial,sans-serif}
     <div class="card tool"><h2><span class="ic">🔩</span>Kim loại</h2><p>Dẫn điện, dẫn nhiệt tốt, cứng, bền, dễ uốn, dát mỏng. Sắt, thép dễ bị <b>gỉ</b> trong không khí ẩm.</p><div class="specs"><span>nồi, xoong</span><span>dây điện</span><span>khung xe</span></div></div>
     <div class="card tool"><h2><span class="ic">🧴</span>Nhựa</h2><p>Nhẹ, bền, cách điện, cách nhiệt, dễ tạo hình, ít bị ăn mòn; khó phân huỷ trong tự nhiên.</p><div class="specs"><span>vỏ dây điện</span><span>chai, hộp</span><span>đồ chơi</span></div></div>
     <div class="card tool"><h2><span class="ic">🪵</span>Gỗ</h2><p>Cách điện, cách nhiệt, dễ gia công; dễ bị mối mọt, ẩm mốc nếu không bảo quản.</p><div class="specs"><span>bàn ghế</span><span>nhà cửa</span><span>tủ</span></div></div>
-    <div class="card tool"><h2><span class="ic">🛞</span>Cao su</h2><p>Đàn hồi tốt, chịu mài mòn, cách điện, không thấm nước.</p><div class="specs"><span>lốp xe</span><span>găng tay</span><span>ủng</span></div></div>
+    <div class="card tool"><h2><span class="ic">🛞</span>Cao su</h2><p>Đàn hồi tốt, chịu mài mòn, cách điện, không thấm nước.</p><div class="specs"><span>lốp xe</span><span>vỏ dây điện</span><span>găng tay</span><span>ủng</span></div></div>
     <div class="card tool"><h2><span class="ic">🪟</span>Thuỷ tinh</h2><p>Trong suốt, không gỉ, cách điện; <b>giòn, dễ vỡ</b>.</p><div class="specs"><span>cửa kính</span><span>cốc, chai lọ</span><span>kính mắt</span></div></div>
     <div class="card tool"><h2><span class="ic">🏺</span>Gốm, sứ</h2><p>Cứng, cách điện, cách nhiệt, chịu nhiệt tốt, bền với hoá chất; giòn, dễ vỡ.</p><div class="specs"><span>bát đĩa</span><span>gạch ngói</span><span>sứ cách điện</span></div></div>
   </div>
@@ -389,7 +389,7 @@ function matchGame(box, rows, opts) {
   const sc = document.createElement('span'); sc.className = 'score';
   chk.onclick = () => {
     let k = 0;
-    $$('.mrow', box).forEach(r => { const ok = $('select', r).value === r.dataset.a; r.classList.toggle('ok', ok); r.classList.toggle('no', !ok); $('.mk', r).textContent = ok ? '✔' : '✘'; if (ok) k++; });
+    $$('.mrow', box).forEach(r => { const ok = r.dataset.a.split('|').includes($('select', r).value); r.classList.toggle('ok', ok); r.classList.toggle('no', !ok); $('.mk', r).textContent = ok ? '✔' : '✘'; if (ok) k++; });
     sc.textContent = `Đúng ${k}/${rows.length}`; if (k === rows.length) toast('Xuất sắc! Nối đúng tất cả.');
   };
   row.append(chk, sc); box.appendChild(row);
@@ -397,7 +397,7 @@ function matchGame(box, rows, opts) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const MAT = {
-  fe: { n: 'Kim loại (thép)', c: '#90a4ae', elec: 1, heat: 1, hit: 'Bị móp nhẹ, không vỡ', rust: 'Bị gỉ (màu nâu đỏ)', bad: { rust: 1 } },
+  fe: { n: 'Kim loại (sắt)', c: '#90a4ae', elec: 1, heat: 1, hit: 'Bị móp nhẹ, không vỡ', rust: 'Bị gỉ (màu nâu đỏ)', bad: { rust: 1 } },
   cu: { n: 'Kim loại (đồng)', c: '#e07a3f', elec: 1, heat: 1, hit: 'Bị móp nhẹ, không vỡ', rust: 'Bị xỉn màu chậm' },
   pl: { n: 'Nhựa', c: '#ef5350', elec: 0, heat: 0, hit: 'Không vỡ (hơi biến dạng)', rust: 'Không thay đổi' },
   wo: { n: 'Gỗ', c: '#a1887f', elec: 0, heat: 0, hit: 'Không vỡ', rust: 'Dễ ẩm mốc, mục nếu để lâu', bad: { rust: 1 } },
@@ -452,7 +452,7 @@ const MAT = {
   }
   function rust(quick) {
     const m = MAT[cur], bad = !!(m.bad && m.bad.rust);
-    const end = () => { record('rust', m.rust, bad); feedback($('#labFb'), bad ? 'bad' : 'info', `💧 Sau 1 tuần trong không khí ẩm: ${m.rust}.` + (cur === 'fe' ? ' Sắt, thép bị <b>ăn mòn (gỉ)</b> – cần sơn, mạ, bôi dầu mỡ để bảo vệ.' : cur === 'wo' ? ' Đồ gỗ cần để nơi khô ráo, sơn phủ, chống mối mọt.' : '')); };
+    const end = () => { record('rust', m.rust, bad); feedback($('#labFb'), bad ? 'bad' : 'info', `💧 Sau 1 tuần trong không khí ẩm: ${m.rust}.` + (cur === 'fe' ? ' Sắt bị <b>ăn mòn (gỉ)</b> – cần sơn, mạ, bôi dầu mỡ để bảo vệ.' : cur === 'wo' ? ' Đồ gỗ cần để nơi khô ráo, sơn phủ, chống mối mọt.' : '')); };
     if (quick) { end(); return; }
     let s = `<rect width="640" height="380" fill="#e8f5e9"/><text x="40" y="50" font-size="18">📅 Sau 7 ngày trong không khí ẩm</text>` + bar(170, 170, 300, 40, cur === 'fe' ? '#8d4a2a' : cur === 'wo' ? '#6d5b4b' : m.c);
     if (cur === 'fe') for (let i = 0; i < 25; i++) s += `<circle cx="${180 + Math.random() * 280}" cy="${175 + Math.random() * 30}" r="${2 + Math.random() * 5}" fill="#bf5b2a"/>`;
@@ -465,7 +465,7 @@ const MAT = {
   idle();
 })();
 matchGame($('#m1'), [
-  ['🍲 Thân nồi nấu canh', 'Kim loại'], ['🫕 Tay cầm, núm vung nồi', 'Nhựa'], ['🔌 Lõi dây điện', 'Kim loại'], ['🔌 Vỏ bọc dây điện', 'Nhựa'], ['🛞 Lốp xe đạp', 'Cao su'],
+  ['🍲 Thân nồi nấu canh', 'Kim loại'], ['🫕 Tay cầm, núm vung nồi', 'Nhựa'], ['🔌 Lõi dây điện', 'Kim loại'], ['🔌 Vỏ bọc dây điện', 'Nhựa|Cao su'], ['🛞 Lốp xe đạp', 'Cao su'],
   ['🪟 Cửa sổ lấy ánh sáng', 'Thuỷ tinh'], ['🍚 Bát ăn cơm', 'Gốm, sứ'], ['🪑 Bàn ghế học sinh', 'Gỗ']
 ], ['Kim loại', 'Nhựa', 'Gỗ', 'Cao su', 'Thuỷ tinh', 'Gốm, sứ']);
 sortGame($('#g1'), [
