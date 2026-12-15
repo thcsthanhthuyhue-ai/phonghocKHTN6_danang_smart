@@ -127,7 +127,7 @@ const LS_RES = 'PDLA_KHTN6_results', LS_ROSTER = 'PDLA_KHTN6_roster', LS_PW = 'P
   LS_SET = 'PDLA_KHTN6_settings', LS_BK = 'PDLA_KHTN6_backend', LS_VIS = 'PDLA_KHTN6_visits', LS_LANG = 'PDLA_KHTN6_lang', LS_MUTE = 'PDLA_KHTN6_mute';
 const EMBED = (() => { try { return JSON.parse(JSON.stringify(window.APP_CFG || {})); } catch (_) { return {}; } })();
 const DEF_SET = { testMinutes: 45, practiceMinutes: 45, showAnswers: false, graceSec: 6, fullscreen: true, source: 'both' };
-const VISIT_BASE = 2143; // số lượt truy cập ban đầu
+const VISIT_BASE = 11200; // số lượt truy cập ban đầu
 const LS_GV = 'PDLA_KHTN6_gvbank';
 let SET = Object.assign({}, DEF_SET, EMBED.settings || {}, store.get(LS_SET, {}));
 const BK = () => Object.assign({ backend: 'local', sheetUrl: '', fb: { apiKey: '', projectId: '' } }, EMBED, store.get(LS_BK, {}));
