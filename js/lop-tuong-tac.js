@@ -282,7 +282,11 @@ function xemDiemCau(s, k, opt = {}) {
   const O = ids.map(id => { const r = studs.find(x => x.id === id), got = gotOf(c, id), o = chamCauThe(c.p, c.keys, got);
     const lv = !got.some(Boolean) ? 0 : c.p === 'tf' ? o.dung : (o.pts ? 4 : 0);
     let tong = 0; for (let i = 0; i <= qi; i++) tong += chamCauThe(NH[i].p, NH[i].keys, gotOf(NH[i], id)).pts; // điểm cộng dồn đến câu này
-    return { id, nm: r ? r.name : 'Thẻ số ' + id, lop: r ? r.lop : '', lv, pts: o.pts, tong: Math.round(tong * 10000) / 10000, hien: got.some(Boolean) ? o.hien : 'không trả lời' }; });
+    return { id, nm: r ? r.name : 'Thẻ số ' + id, sbd: r && r.sbd ? String(r.sbd) : '', lop: r ? r.lop : '', lv, pts: o.pts, tong: Math.round(tong * 10000) / 10000, hien: got.some(Boolean) ? o.hien : 'không trả lời' }; });
+  /* tên gọn cho màn hình lớn: SBD – tên (trùng tên thì thêm tên đệm); chưa có SBD thì dùng số thẻ */
+  const tu = x => String(x.nm).trim().split(/\s+/), goi = x => tu(x).slice(-1)[0], demTen = {};
+  O.forEach(x => demTen[norm(goi(x))] = (demTen[norm(goi(x))] || 0) + 1);
+  O.forEach(x => { x.gon = /^Thẻ số/.test(x.nm) ? x.nm : demTen[norm(goi(x))] > 1 ? tu(x).slice(-2).join(' ') : goi(x); x.ma = x.sbd || String(x.id); });
   const dem = [4, 3, 2, 1, 0].map(l => O.filter(x => x.lv === l).length);
   const ten = (s.cau ? PHAN[c.p] + ' · ' : '') + 'Câu ' + c.so, maxTong = NH.slice(0, qi + 1).reduce((t, n) => t + chamCauThe(n.p, n.keys, n.keys).max, 0);
   const chu = c.p === 'tf' ? [[4, 'đúng 4 ý · 0,5 đ'], [3, 'đúng 3 ý · 0,25 đ'], [2, 'đúng 2 ý · 0,125 đ'], [1, 'đúng 1 ý · 0,0625 đ'], [0, 'đúng 0 ý / không trả lời · 0 đ']]
@@ -291,7 +295,7 @@ function xemDiemCau(s, k, opt = {}) {
   const el = document.createElement('div'); el.id = 'xdiem';
   el.innerHTML = `<div class="xd-top"><button class="btn xd-back" id="xdBack" title="Quay lại">↩ Quay lại</button><div class="xd-t"><b>📊 ${esc(ten)}</b> <span>📌 ${esc(s.title)}</span><small>Đáp án: <b>${esc(hienDA(c.p, c.keys))}</b> · ${O.length} học sinh · Điểm “Tổng” = cộng dồn từ câu đầu đến câu này (tối đa ${vnDiem(maxTong)} đ)</small></div><button class="xd-x" id="xdX" title="Đóng">✕</button></div>
     <div class="xd-leg">${chu.map(([l, t]) => `<span><i style="background:${MAU_O[l][0]}"></i>${t}: <b>${dem[[4, 3, 2, 1, 0].indexOf(l)]}</b></span>`).join('')}</div>
-    <div class="xd-grid" style="--n:${Math.max(1, O.length)}">${O.map(x => `<div class="xd-o" style="background:${MAU_O[x.lv][0]}"><span class="xd-so">${x.id}</span><b class="xd-nm">${esc(x.nm)}</b><span class="xd-h">${esc(x.hien)}</span><span class="xd-d">${x.pts ? '+' : ''}${vnDiem(x.pts)} đ</span><span class="xd-tg">Tổng: <b>${vnDiem(x.tong)}</b> đ</span></div>`).join('') || '<p style="padding:20px">Chưa có học sinh nào.</p>'}</div>`;
+    <div class="xd-grid" style="--n:${Math.max(1, O.length)}">${O.map(x => `<div class="xd-o" style="background:${MAU_O[x.lv][0]}"><span class="xd-sbd">${esc(x.ma)}</span><b class="xd-nm" title="${esc(x.nm)}">${esc(x.gon)}</b><span class="xd-h">${esc(x.hien)}</span><span class="xd-d">${x.pts ? '+' : ''}${vnDiem(x.pts)} đ</span><span class="xd-tg">Tổng: <b>${vnDiem(x.tong)}</b> đ</span></div>`).join('') || '<p style="padding:20px">Chưa có học sinh nào.</p>'}</div>`;
   document.body.appendChild(el);
   let fs = false; try { if (opt.full !== false && el.requestFullscreen && !document.fullscreenElement) { el.requestFullscreen().then(() => fs = true).catch(() => {}); } } catch (_) {}
   const close = () => { document.removeEventListener('keydown', esc1); try { if (fs && document.fullscreenElement) document.exitFullscreen(); } catch (_) {} el.remove(); opt.onClose && opt.onClose(); };
