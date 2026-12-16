@@ -409,18 +409,38 @@ window.addEventListener('popstate', () => {
   const t = NAV.st.pop(); if (!t) return;
   try { t.close(); } catch (_) {}
 });
+/* ===== KHUNG CỬA SỔ CHUNG: mọi cửa sổ có ◀ Quay lại (góc trái) và – Thu nhỏ · □ Phóng to · ✕ Đóng (góc phải).
+   ✕ chỉ đóng ĐÚNG cửa sổ đó – cửa sổ bên dưới (ví dụ 🔐 Quản trị) vẫn mở nguyên. ===== */
+const WIN_CTL = '<button class="wbtn wmin" title="Thu nhỏ" aria-label="Thu nhỏ">–</button><button class="wbtn wmax" title="Phóng to / thu về khung 16:9" aria-label="Phóng to">☐</button>';
+function winMini(ov, on) { // thu nhỏ thành thanh nhỏ ở đáy màn hình; bấm vào thanh để mở lại
+  ov.classList.toggle('wmini', on);
+  const L = [...document.querySelectorAll('.wmini')]; L.forEach((o, i) => o.style.setProperty('--wi', i));
+  if (!document.querySelector('.ov.show:not(.wmini)')) document.body.style.overflow = ''; else document.body.style.overflow = 'hidden';
+}
+function winBind(ov, close) { // gắn 3 nút cho một cửa sổ (modal hoặc màn hình toàn phần tự vẽ)
+  const mn = ov.querySelector('.wmin'), mx = ov.querySelector('.wmax'), bk = ov.querySelector('.wback');
+  if (mn) mn.onclick = e => { e.stopPropagation(); winMini(ov, !ov.classList.contains('wmini')); };
+  if (mx) mx.onclick = e => { e.stopPropagation(); if (ov.classList.contains('wmini')) return winMini(ov, false); ov.classList.toggle('wmaxi'); mx.textContent = ov.classList.contains('wmaxi') ? '❐' : '☐'; };
+  if (bk) bk.onclick = e => { e.stopPropagation(); if (ov.classList.contains('wmini')) return winMini(ov, false); if (typeof ov._back === 'function' && ov._back() !== false) return; close(); };
+  const head = ov.querySelector('.ph, .wtop'); if (head) head.addEventListener('click', e => { if (ov.classList.contains('wmini') && !e.target.closest('button')) winMini(ov, false); });
+}
 function modal(id, title, bodyHTML, footHTML, narrow) {
   let ov = document.getElementById(id);
   const daMo = !!(ov && ov.classList.contains('show'));
   if (!ov) { ov = document.createElement('div'); ov.className = 'ov'; ov.id = id; }
   document.body.appendChild(ov); // luôn đưa hộp mới mở lên trên cùng
-  ov.innerHTML = `<div class="panel ${narrow ? 'narrow' : ''}" role="dialog" aria-modal="true"><div class="ph"><h2>${title}</h2><button class="x" aria-label="Đóng">✕</button></div><div class="pb">${bodyHTML}</div>${footHTML ? `<div class="pf">${footHTML}</div>` : ''}</div>`;
+  if (!daMo) { ov.classList.remove('wmini', 'wmaxi'); ov._back = null; }
+  ov.classList.toggle('ovnarrow', !!narrow);
+  if (!daMo) ov.classList.toggle('tren', !!document.getElementById('scanner')); // mở từ màn hình quét thẻ → nằm trên màn hình quét
+  ov.innerHTML = `<div class="panel ${narrow ? 'narrow' : 'win169'}" role="dialog" aria-modal="true"><div class="ph"><button class="wbtn wback" title="Quay lại màn hình trước" aria-label="Quay lại">◀</button><h2>${title}</h2>${WIN_CTL}<button class="x" title="Đóng cửa sổ này" aria-label="Đóng">✕</button></div><div class="pb">${bodyHTML}</div>${footHTML ? `<div class="pf">${footHTML}</div>` : ''}</div>`;
   ov.querySelector('.x').onclick = () => closeModal(id);
-  ov.classList.add('show'); document.body.style.overflow = 'hidden';
+  winBind(ov, () => { const x = ov.querySelector('.ph .x'); if (x) x.click(); else closeModal(id); });
+  if (ov.classList.contains('wmaxi')) ov.querySelector('.wmax').textContent = '❐';
+  ov.classList.add('show'); if (!ov.classList.contains('wmini')) document.body.style.overflow = 'hidden';
   if (!daMo) navPush(id, () => { const o = document.getElementById(id); if (!o || !o.classList.contains('show')) return; const x = o.querySelector('.ph .x'); if (x) x.click(); else closeModal(id); });
   return ov;
 }
-function closeModal(id) { const o = document.getElementById(id); if (o) o.classList.remove('show'); if (!document.querySelector('.ov.show')) document.body.style.overflow = ''; navDrop(id); }
+function closeModal(id) { const o = document.getElementById(id); if (o) { o.classList.remove('show', 'wmini'); winMini(o, false); } if (!document.querySelector('.ov.show')) document.body.style.overflow = ''; navDrop(id); }
 function askPassword(title, note) {
   return new Promise(res => {
     const ov = modal('pwBox', title, `<p>${note}</p><input type="password" class="inp" id="pwIn" autocomplete="off" placeholder="Nhập mật khẩu"><div class="fb" id="pwFb"></div>`,

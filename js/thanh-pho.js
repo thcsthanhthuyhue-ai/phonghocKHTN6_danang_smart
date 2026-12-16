@@ -120,7 +120,7 @@ async function shrinkBankImages(bank, maxW = 900, q = 0.78) {
   for (const p of ['mc', 'tf', 'sa']) for (const it of bank[p]) if (it.img && it.img.html) { let h = it.img.html; for (const m of [...h.matchAll(/src="([^"]+)"/g)]) h = h.replace(m[1], await one(m[1])); it.img.html = h; }
   return JSON.stringify(bank).length;
 }
-let CADM = { tab: 'res', sch: null, res: [], sort: 'timeDesc', f: { topic: 'ALL', mode: 'ALL', lop: 'ALL', truong: 'ALL', q: '', d1: '', d2: '', s1: null, s2: null }, sel: new Set() };
+let CADM = { tab: 'res', sch: null, res: [], sort: 'timeDesc', f: { topic: 'ALL', mode: 'ALL', lop: 'ALL', truong: 'ALL', q: '', d1: '', d2: '', s1: null, s2: null }, sel: new Set(), hist: [] };
 async function openCityAdmin(tab) {
   if (!await cityLogin()) return;
   if (!CITY.isSuper() && !(CITY.PROF && CITY.PROF.approved)) return toast('Tài khoản chưa được duyệt');
@@ -137,7 +137,8 @@ function renderCityAdmin(tab) {
   const who = SUP ? 'Quản trị tổng' : `${esc(P.name || '')} · ${esc(CITY.schoolName(P.school, S))}${P.role === 'school_admin' ? ' · Quản trị trường' : ''}`;
   const body = `<p class="note">👤 ${esc(CITY.U.email)} – ${who}</p><div class="adm-tabs">${tabs.map(([t, n]) => `<button data-t="${t}">${n}</button>`).join('')}</div><div id="cadmHelp"></div><div id="cadm"></div>`;
   modal('admin', '🔐 Quản trị – Phòng học đa năng KHTN 6', body, `<button class="btn ghost" onclick="closeModal('admin')">Đóng</button>`);
-  $$('#admin .adm-tabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === tab); b.onclick = () => renderCityAdmin(b.dataset.t); });
+  $$('#admin .adm-tabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === tab); b.onclick = () => { if (b.dataset.t !== tab) CADM.hist.push(tab); renderCityAdmin(b.dataset.t); }; });
+  $('#admin')._back = () => { if (tab === 'live' && typeof theBack === 'function' && theBack()) return true; const t = CADM.hist.pop(); if (!t) return false; renderCityAdmin(t); return true; }; // ◀: về thẻ trước
   $('#cadmHelp').innerHTML = huongDan(tab);
   const box = $('#cadm'); const F = { res: cRes, exam: cExam, ros: cRos, live: cLive, pub: cPub, acc: cAcc, sch: cSch, set: cSet, srv: cSrv, me: cMe }[tab];
   F(box, { SUP, P, S, schSel });
@@ -164,7 +165,8 @@ async function cRes(box, { SUP, S, schSel }) {
     <select class="sel" id="fS">${opt('ALL', 'Mọi trường', CADM.f.truong)}${uniq('truong').map(v => opt(v, v, CADM.f.truong)).join('')}</select>
     <select class="sel" id="fO">${[['timeDesc', 'Nộp gần nhất'], ['timeAsc', 'Nộp sớm nhất'], ['scoreDesc', 'Điểm cao → thấp'], ['scoreAsc', 'Điểm thấp → cao'], ['lop', 'Theo lớp'], ['name', 'Theo tên']].map(([v, t]) => opt(v, t, CADM.sort)).join('')}</select></div>
     ${boLocHTML('cF', CADM.f)}
-    <div class="row"><button class="btn main" id="crX">⬇ Excel</button><button class="btn ghost" id="crDel">🗑 Xoá đã chọn</button></div><div class="note" id="crSt"></div><div class="adm-wrap"><table class="adm-table" id="crT"></table></div>`;
+    <div class="row"><button class="btn main" id="crX">⬇ Excel</button><button class="btn ghost" id="crDel">🗑 Xoá đã chọn</button></div><div id="crThe"></div><div class="note" id="crSt"></div><div class="adm-wrap"><table class="adm-table" id="crT"></table></div>`;
+  phienTheVe($('#crThe'), async () => { const L = await LIVE.list().catch(() => []); return L.length ? L : store.get(LS_CHIST, []); }, () => cRes(box, arguments[1]), async s => { await cardRosterFor(s); return s; });
   const ln = n => { const p = String(n).trim().split(' '); return p[p.length - 1] + ' ' + n; }, cmp = (x, y) => String(x).localeCompare(String(y), 'vi', { numeric: true });
   const list = () => all.filter(r => (CADM.f.topic === 'ALL' || r.topic === CADM.f.topic) && (CADM.f.mode === 'ALL' || r.mode === CADM.f.mode) && (CADM.f.lop === 'ALL' || r.lop === CADM.f.lop) && (CADM.f.truong === 'ALL' || r.truong === CADM.f.truong) && khopBoLoc(r, CADM.f))
     .sort({ timeDesc: (x, y) => y.submitAt.localeCompare(x.submitAt), timeAsc: (x, y) => x.submitAt.localeCompare(y.submitAt), scoreDesc: (x, y) => y.score10 - x.score10 || x.dur - y.dur, scoreAsc: (x, y) => x.score10 - y.score10, lop: (x, y) => cmp(x.lop, y.lop) || cmp(ln(x.name), ln(y.name)), name: (x, y) => cmp(ln(x.name), ln(y.name)) }[CADM.sort]);
@@ -176,7 +178,7 @@ async function cRes(box, { SUP, S, schSel }) {
       a.map((r, i) => `<tr><td><input type="checkbox" data-id="${r.id}" ${CADM.sel.has(r.id) ? 'checked' : ''}></td><td>${i + 1}</td><td class="l">${esc(r.name)}</td><td>${esc(r.sbd)}</td><td>${esc(r.lop)}</td><td>${esc(r.truong)}</td><td>${esc(r.topicName)}</td><td>${MODE_VI[r.mode] || ''}</td><td><b>${vn1(r.score10)}</b></td><td>${r.enPts ? '🇬🇧 ' + vn1(r.enPts) : ''}</td><td>${fmtDur(r.dur)}</td><td>${fmtStamp(r.submitAt)}</td><td>${r.khongTinh ? '<b class="rv-no">' + MDT.NHAN + '</b> ' : ''}${r.auto === 'away' ? '<b class="rv-no">Tự thu (rời màn hình)</b>' : r.auto === 'time' ? 'Hết giờ' : ''}</td><td><button class="btn ghost sm" data-v="${r.id}">👁</button></td></tr>`).join('') + '</tbody>';
     $$('#crT tbody input').forEach(c => c.onchange = () => c.checked ? CADM.sel.add(c.dataset.id) : CADM.sel.delete(c.dataset.id));
     $('#crAll').onchange = e => { a.forEach(r => e.target.checked ? CADM.sel.add(r.id) : CADM.sel.delete(r.id)); draw(); };
-    $$('#crT [data-v]').forEach(b => b.onclick = async () => { const r = all.find(x => x.id === b.dataset.v); if (r.mode === 'card') return modal('rvBox', '🪪 ' + esc(r.name), `<p class="mono">Bài làm: ${esc(r.answers)}<br>Đáp án: ${esc(r.keyStr)}</p><p>Điểm: <b>${vn1(r.score10)}</b></p>`, `<button class="btn main" onclick="closeModal('rvBox')">Đóng</button>`);
+    $$('#crT [data-v]').forEach(b => b.onclick = async () => { const r = all.find(x => x.id === b.dataset.v); if (r.mode === 'card') return xemBaiThe(r);
       try { if (/^EX_/.test(r.topic) && !BANKS[r.topic]) { const m = await CITY.get('exams/' + r.topic.slice(3)); installExam(m || { _id: r.topic.slice(3), title: r.topicName }, await CITY.examBank(r.topic.slice(3))); } modal('rvBox', '👁 ' + esc(r.name) + ' – ' + vn1(r.score10) + ' điểm', reviewHTML(r, 'vi'), `<button class="btn main" onclick="closeModal('rvBox')">Đóng</button>`); } catch (e) { toast('✘ ' + e.message); } });
   };
   draw(); boLocGan('cF', CADM.f, () => { CADM.sel.clear(); draw(); });
@@ -575,8 +577,8 @@ async function githubZip(fbcfg) {
 let CARD_R = null; // danh sách học sinh dùng cho thẻ (chế độ thành phố: theo trường)
 async function cardRosterFor(s) { if (CITY.on() && s && s.school) { CARD_R = await CITY.roster(s.school).catch(() => []); } else CARD_R = null; return CARD_R; }
 const LIVE = {
-  toDoc(s) { return { school: s.school, owner: s.owner || '', title: s.title, key: s.key, lop: s.lop, topic: s.topic || '', qs: JSON.stringify(s.qs || null), cau: JSON.stringify(s.cau || null), cur: s.cur || 0, ans: JSON.stringify(s.ans), created: s.created, upd: Date.now() }; },
-  fromDoc(d) { return { id: d._id, cloud: true, school: d.school, owner: d.owner, title: d.title, key: d.key, lop: d.lop, topic: d.topic, qs: JSON.parse(d.qs || 'null'), cau: JSON.parse(d.cau || 'null'), cur: d.cur || 0, ans: JSON.parse(d.ans || '[]'), created: d.created, upd: d.upd }; },
+  toDoc(s) { return { school: s.school, owner: s.owner || '', title: s.title, key: s.key, lop: s.lop, topic: s.topic || '', qs: JSON.stringify(s.qs || null), cau: JSON.stringify(s.cau || null), hs: JSON.stringify(s.hs || null), kieu: s.kieu || '', cur: s.cur || 0, ans: JSON.stringify(s.ans), created: s.created, upd: Date.now() }; },
+  fromDoc(d) { return { id: d._id, cloud: true, school: d.school, owner: d.owner, title: d.title, key: d.key, lop: d.lop, topic: d.topic, qs: JSON.parse(d.qs || 'null'), cau: JSON.parse(d.cau || 'null'), hs: JSON.parse(d.hs || 'null'), kieu: d.kieu || '', cur: d.cur || 0, ans: JSON.parse(d.ans || '[]'), created: d.created, upd: d.upd }; },
   async create(s) { s.cloud = true; s.school = CITY.isSuper() ? (CADM.sch && CADM.sch !== 'ALL' ? CADM.sch : '') : CITY.school(); s.owner = CITY.U.uid; s.cur = 0; if (!s.school) throw new Error('Quản trị tổng: hãy chọn một trường trước.'); await CITY.create('live', s.id, LIVE.toDoc(s)); return s; },
   async pull(id) { const d = await CITY.get('live/' + id, await CITY.token()); return d ? LIVE.fromDoc(d) : null; },
   async list() { const sid = CITY.isSuper() ? (CADM.sch && CADM.sch !== 'ALL' ? CADM.sch : null) : CITY.school(); if (!sid) return []; return (await CITY.query('live', [['school', '==', sid]], await CITY.token())).map(LIVE.fromDoc).sort((a, b) => String(b.created).localeCompare(a.created)); },
@@ -633,7 +635,7 @@ async function cLive(box, ctx) {
     try {
       const src = $('#kSrc').value, topic = $('#kTopic').value;
       if (src === 'bank' && /^EX_/.test(topic) && !BANKS[topic]) { const e = E.find(x => 'EX_' + x._id === topic); installExam(e, await CITY.examBank(e._id)); }
-      const s = newSession({ title: $('#kTitle').value.trim(), src, topic, nq: clamp(+$('#kN').value || 10, 1, 40), nds: clamp(+$('#kNDS').value || 0, 0, 10), ntl: clamp(+$('#kNTL').value || 0, 0, 10), key: $('#kKey').value, keyDS: $('#kKeyDS').value, keyTL: $('#kKeyTL').value, lop: kSLopVal() });
+      const s = newSession({ title: $('#kTitle').value.trim(), src, topic, nq: clamp(+$('#kN').value || 10, 1, 40), nds: clamp(+$('#kNDS').value || 0, 0, 10), ntl: clamp(+$('#kNTL').value || 0, 0, 10), key: $('#kKey').value, keyDS: $('#kKeyDS').value, keyTL: $('#kKeyTL').value, ...kLopArgs() });
       const trung = (await LIVE.list().catch(() => [])).find(x => norm(x.title) === norm(s.title));
       if (trung) throw new Error(`Tên bài "${s.title}" đã có – hãy đặt tên khác để điện thoại không quét nhầm bài`);
       await LIVE.create(s); toast('✔ Đã tạo bài "' + s.title + '" – trên điện thoại chọn đúng tên bài này để quét'); drawList();
@@ -644,9 +646,8 @@ async function cLive(box, ctx) {
     $('#lvList').innerHTML = L.length ? L.map(s => `<div class="gvses"><div class="gvinfo"><b>${esc(s.title)}</b><small>Lớp: ${esc(lopTen(s.lop))} · ${soCau(s)} câu · đã quét ${s.ans.filter(a => Object.keys(a).length).length}/${s.key.length} lượt · ${fmtStamp(s.created)}</small></div>
       <div class="row gvbtn"><button class="btn warm" data-q="${s.id}">📷 Quét</button>${s.qs ? `<button class="btn main sm" data-p="${s.id}">🖥 Trình chiếu</button>` : `<button class="btn main sm" data-p="${s.id}">📊 Theo dõi</button>`}<button class="btn sm" data-a="${s.id}">📈</button><button class="btn sm" data-r="${s.id}">🏁 Điểm</button><button class="btn ghost sm" data-d="${s.id}">🗑</button></div></div>`).join('') : '<p class="note">Chưa có phiên nào.</p>';
     const get = async id => { const s = await LIVE.pull(id); await cardRosterFor(s); if (s.topic && /^EX_/.test(s.topic) && !BANKS[s.topic]) { const e = E.find(x => 'EX_' + x._id === s.topic); if (e) installExam(e, await CITY.examBank(e._id)); } return s; };
-    const veLai = () => openCityAdmin('live'); // đóng máy chiếu / máy quét → trở lại thẻ Lớp học tương tác (không phải đăng nhập lại)
-    $$('#lvList [data-p]').forEach(b => b.onclick = async () => { const s = await get(b.dataset.p); closeModal('admin'); liveProjector(s, { veLai }); });
-    $$('#lvList [data-q]').forEach(b => b.onclick = async () => { const s = await get(b.dataset.q); closeModal('admin'); openScanner(s, { veLai }); });
+    $$('#lvList [data-p]').forEach(b => b.onclick = async () => { const s = await get(b.dataset.p); liveProjector(s, {}); }); // mở đè lên Quản trị – ✕ chỉ đóng màn chiếu
+    $$('#lvList [data-q]').forEach(b => b.onclick = async () => { const s = await get(b.dataset.q); openScanner(s, {}); });
     $$('#lvList [data-a]').forEach(b => b.onclick = async () => analysisModal(await get(b.dataset.a)));
     $$('#lvList [data-r]').forEach(b => b.onclick = async () => cardResults(await get(b.dataset.r)));
     $$('#lvList [data-d]').forEach(b => b.onclick = async () => { if (!await confirmBox('Xoá phiên?', 'Dữ liệu quét của phiên sẽ mất (kết quả đã lưu vẫn còn).', 'Xoá')) return; try { await CITY.del('live/' + b.dataset.d); drawList(); } catch (e) { toast('✘ ' + e.message); } });
@@ -656,17 +657,18 @@ async function cLive(box, ctx) {
 /* ---------- MÁY CHIẾU: hiện câu hỏi + thống kê cập nhật liên tục ---------- */
 let PJ = null;
 function liveProjector(s, mo = {}) {
-  clearInterval(PJ && PJ.t); PJ = { s, show: false, key: false, hist: [], xem: false };
+  clearInterval(PJ && PJ.t); PJ = { s, show: false, key: false, hist: [], xem: false, doc: (() => { const b = buocPhien(s)[s.cur || 0]; return !!b && b.p === 'tf' && b.j === 0; })() };
   const total = () => sesStudents(s).length;
   const draw = () => {
-    const k = s.cur || 0, x = s.qs && s.qs[nhanBuoc(s, k).b.qi];
-    const q = x ? cauTrinhChieu(s, k, PJ.key) : `<p class="pj-q">${esc(nhanBuoc(s, k).chinh)} (đề giấy)</p>${nhanBuoc(s, k).phu ? `<p class="pj-q tfy">${esc(nhanBuoc(s, k).phu)}</p>` : ''}${nhanBuoc(s, k).b.p === 'sa' ? bangMaHTML(true) : ''}`;
-    const ov = modal('proj', `🖥 ${esc(s.title)} – Câu ${k + 1}/${s.key.length}`, `<div class="pj pj-khung"><div class="pj-trai"><div class="pj-ten">📌 Bài: <b>${esc(s.title)}</b></div><div class="pj-so">${s.cau ? esc(nhanBuoc(s, k).chinh) : 'Câu số ' + (k + 1)}<small> · lượt ${k + 1}/${s.key.length}</small></div>${q}<p class="pj-hint">🪪 Giơ thẻ: xoay chữ cái em chọn lên <b>phía trên</b>.</p>${PJ.key ? `<div class="pj-key">✔ Đáp án đúng: <b>${s.key[k]}</b></div>` : ''}${PJ.show ? `<div class="pj-st">${statsHTML(s, k, total())}</div>` : ''}</div><aside class="pj-hs" id="pjHs">${bangQuetHTML(s, k)}</aside></div>`,
-      `<button class="btn ghost" id="pjUndo" title="Quay lại thao tác trước">↩ Quay lại</button><button class="btn ghost" id="pjPrev" ${k ? '' : 'disabled'}>◀</button><button class="btn" id="pjDiem">📊 Xem điểm câu</button><button class="btn" id="pjSt">📊 ${PJ.show ? 'Ẩn' : 'Hiện'} thống kê</button><button class="btn" id="pjK">👁 ${PJ.key ? 'Ẩn' : 'Hiện'} đáp án</button><button class="btn" id="pjA">📈 Phân tích</button><button class="btn" id="pjR">🏁 Điểm</button><button class="btn main" id="pjNext" ${k < s.key.length - 1 ? '' : 'disabled'}>Câu tiếp ▶</button>`);
+    const k = s.cur || 0, NB = nhanBuoc(s, k), x = s.qs && s.qs[NB.b.qi], B = buocPhien(s), laTF = NB.b.p === 'tf', doc = laTF && NB.b.j === 0 && PJ.doc;
+    const tiep = k < s.key.length - 1 ? B[k + 1] : null, nhanTiep = !tiep ? 'Hết câu' : tiep.qi === NB.b.qi ? (tiep.p === 'tf' ? `📷 Quét ý ${'abcd'[tiep.j]}) ▶` : 'Lượt tiếp ▶') : 'Câu tiếp ▶';
+    const q = x ? cauTrinhChieu(s, k, PJ.key, doc) : `<p class="pj-q">${esc(nhanBuoc(s, k).chinh)} (đề giấy)</p>${nhanBuoc(s, k).phu ? `<p class="pj-q tfy">${esc(nhanBuoc(s, k).phu)}</p>` : ''}${nhanBuoc(s, k).b.p === 'sa' ? bangMaHTML(true) : ''}`;
+    const ov = modal('proj', `🖥 ${esc(s.title)} – Câu ${k + 1}/${s.key.length}`, `<div class="pj pj-khung"><div class="pj-trai"><div class="pj-ten">📌 Bài: <b>${esc(s.title)}</b></div><div class="pj-so">${s.cau ? esc(NB.chinh) : 'Câu số ' + (k + 1)}${laTF ? (doc ? ' · 📖 Đọc câu hỏi' : ' · Ý ' + 'abcd'[NB.b.j] + ')') : ''}<small> · lượt ${k + 1}/${s.key.length}</small></div>${q}<p class="pj-hint">🪪 Giơ thẻ: xoay chữ cái em chọn lên <b>phía trên</b>.</p>${PJ.key ? `<div class="pj-key">✔ Đáp án đúng: <b>${s.key[k]}</b></div>` : ''}${PJ.show ? `<div class="pj-st">${statsHTML(s, k, total())}</div>` : ''}</div><aside class="pj-hs" id="pjHs">${bangQuetHTML(s, k)}</aside></div>`,
+      `<button class="btn ghost" id="pjUndo" title="Quay lại thao tác trước">↩ Quay lại</button><button class="btn ghost" id="pjPrev" ${k ? '' : 'disabled'}>◀</button><button class="btn${laTF && NB.b.j === 3 ? ' warm' : ''}" id="pjDiem">📊 Xem điểm câu</button><button class="btn" id="pjSt">📊 ${PJ.show ? 'Ẩn' : 'Hiện'} thống kê</button><button class="btn" id="pjK">👁 ${PJ.key ? 'Ẩn' : 'Hiện'} đáp án</button><button class="btn" id="pjA">📈 Phân tích</button><button class="btn" id="pjR">🏁 Điểm</button>${doc ? '<button class="btn main" id="pjBD">📷 Bắt đầu quét ý a) ▶</button>' : `<button class="btn main" id="pjNext" ${tiep ? '' : 'disabled'}>${nhanTiep}</button>`}`);
     ov.classList.add('projector');
-    const toi = (v, luu) => { if (luu) PJ.hist.push(k); s.cur = clamp(v, 0, s.key.length - 1); PJ.key = false; LIVE.push(s, 'cur'); PJ.lastLocal = Date.now(); draw(); };
-    const go = d => toi(k + d, true);
-    $('#pjPrev').onclick = () => go(-1); $('#pjNext').onclick = () => go(1);
+    const toi = (v, luu, docMoi) => { if (luu) PJ.hist.push(k); s.cur = clamp(v, 0, s.key.length - 1); PJ.key = false; PJ.doc = !!docMoi; LIVE.push(s, 'cur'); PJ.lastLocal = Date.now(); draw(); };
+    const go = d => { const b2 = B[k + d]; toi(k + d, true, d > 0 && b2 && b2.p === 'tf' && b2.j === 0); }; // sang câu đúng sai mới → trang đọc câu hỏi
+    $('#pjPrev').onclick = () => go(-1); if (doc) $('#pjBD').onclick = () => { PJ.doc = false; draw(); }; else $('#pjNext').onclick = () => go(1);
     $('#pjUndo').onclick = () => { if (!PJ.hist.length) return toast('Chưa có thao tác nào để quay lại'); toi(PJ.hist.pop(), false); };
     $('#pjDiem').onclick = async () => { if (s.cloud) { try { const r = await LIVE.pull(s.id); if (r) s.ans = r.ans; } catch (_) {} } PJ.xem = true; xemDiemCau(s, k, { onClose: () => { if (PJ) PJ.xem = false; } }); };
     $('#pjSt').onclick = () => { PJ.show = !PJ.show; draw(); }; $('#pjK').onclick = () => { PJ.key = !PJ.key; draw(); };
@@ -679,7 +681,7 @@ function liveProjector(s, mo = {}) {
     if (document.hidden) return; // màn chiếu đang ẩn: không đọc máy chủ, tiết kiệm lượt đọc
     try { const r = await LIVE.pull(s.id); if (!r) return; const curChanged = r.cur !== s.cur && Date.now() - (PJ.lastLocal || 0) > 3000, ansChanged = JSON.stringify(r.ans) !== JSON.stringify(s.ans);
       if (PJ.xem) { s.ans = r.ans; return; } // đang xem điểm: không vẽ lại
-      if (curChanged) { s.cur = r.cur; PJ.key = false; } if (ansChanged) s.ans = r.ans;
+      if (curChanged) { s.cur = r.cur; PJ.key = false; PJ.doc = false; } if (ansChanged) s.ans = r.ans;
       if (document.querySelector('#ianal.show,#cres.show')) return;
       if (curChanged || (ansChanged && PJ.show)) draw(); // đổi câu: vẽ lại cả màn hình
       else if (ansChanged && $('#pjHs')) $('#pjHs').innerHTML = bangQuetHTML(s, s.cur || 0); // chỉ đổi ô xanh/đỏ, không làm giật hình/mô phỏng

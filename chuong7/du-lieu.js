@@ -124,7 +124,7 @@ sa: [
  SA('B', 'set', '134', ['Trong các hình dạng sau, hình dạng nào thường gặp ở vi khuẩn: (1) hình que; (2) hình chiếc giày; (3) hình cầu; (4) hình xoắn; (5) hình ngôi sao? Ghi các ý đúng theo thứ tự tăng dần.', 'Which shapes are common in bacteria: (1) rod; (2) slipper; (3) sphere; (4) spiral; (5) star? Increasing order.'], ['Vi khuẩn hình que, hình cầu, hình xoắn ⇒ <b>134</b>. Hình chiếc giày là trùng giày (nguyên sinh vật).', '<b>134</b>.']),
  SA('H', 'set', '134', ['Bệnh do vi khuẩn: (1) lao; (2) cúm; (3) tả; (4) uốn ván. Ghi số tăng dần.', 'Bacterial: (1) TB; (2) flu; (3) cholera; (4) tetanus. Increasing order.'], ['<b>134</b>.', '<b>134</b>.']),
  SA('H', 'num', '8', ['Vi khuẩn cứ 20 phút phân chia một lần. Sau 1 giờ, từ 1 vi khuẩn có bao nhiêu vi khuẩn?', 'Divides every 20 min. After 1 h?'], ['2³ = <b>8</b>.', '<b>8</b>.']),
- SA('V', 'num', '64', ['Như trên, sau 2 giờ có bao nhiêu vi khuẩn?', 'As above, after 2 h?'], ['2⁶ = <b>64</b>.', '<b>64</b>.']),
+ SA('V', 'num', '64', ['Sau 2 giờ, từ 1 vi khuẩn ban đầu có bao nhiêu vi khuẩn?', 'After 2 h, how many bacteria come from the first one?'], ['2⁶ = <b>64</b>.', '<b>64</b>.']),
  SA('V', 'num', '2', ['Hình (1) 🥛 (2) 🧊 (3) 🔥 (4) 🌞: điều kiện số mấy giúp bảo quản sữa chua lâu nhất?', '(1) milk (2) ice (3) fire (4) sun: which keeps yogurt longest?'], ['Lạnh: <b>2</b>.', '<b>2</b>.'], { k: 'icons4', e: ['🥛', '🧊', '🔥', '🌞'] })
 ]};
 

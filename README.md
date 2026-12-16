@@ -18,6 +18,7 @@ Sau 1–2 phút, trang GitHub Pages tự cập nhật.
 | `js/danh-sach-chuong.js` | **Danh sách chương** hiển thị trên trang chủ | ✅ Khi thêm chương |
 | `js/tro-choi.js` | Trò chơi ô chữ (dữ liệu ô chữ nằm cuối mỗi `chuongN/du-lieu.js`, mục `OCHU[N]`) | Người lập trình |
 | `js/huong-dan.js` | Nội dung **hướng dẫn** hiện ở đầu mỗi thẻ trong 🔐 Quản trị | ✅ |
+| `js/boi-canh.js` | **Bối cảnh thực tiễn** ghép trước câu đúng sai / trả lời ngắn (khoá `B5:tf:0` = Bài 5, câu đúng sai đầu tiên) | ✅ Giáo viên sửa |
 | `chuong1/du-lieu.js` … | Tên bài, hình minh hoạ, **ngân hàng câu hỏi** (kiểm tra + luyện tập) của từng chương | ✅ Giáo viên sửa |
 | `chuong1/bai5.html` … | **Phòng thí nghiệm ảo** của từng bài (mỗi bài một file) | ✅ |
 | `css/app.css` | Màu sắc, kiểu chữ | Khi cần |
@@ -53,7 +54,14 @@ Mỗi chương có sẵn bài **Kiểm tra tổng hợp chương** (trộn câu 
 
 Nháy đúp `index.html` là chạy (không cần mạng, trừ chế độ thành phố cần Firebase).
 
-## Thẻ trả lời A–B–C–D theo khối
+## Thẻ tương tác theo lớp (khuyên dùng)
+
+- 🔐 Quản trị → 🪪 **Lớp học tương tác** → **Thẻ tương tác theo lớp**.
+- Tải danh sách từng lớp theo mẫu **STT, Họ và tên, SBD (= STT), Lớp, Trường** (hoặc lấy từ danh sách của phần mềm).
+- In **thẻ trống số 1 → 50** (không ghi tên, dùng chung mọi lớp); dưới mỗi thẻ có **bảng mã hàng – cột** cho câu trả lời ngắn. Học sinh **STT n** giữ **thẻ số n**.
+- Khi tạo phiên, danh sách học sinh được **chốt vào phiên** (`s.hs`) và gửi kèm cho điện thoại (link/QR hoặc Firebase) → tên, SBD, điểm luôn khớp đúng thẻ.
+
+## Thẻ trả lời A–B–C–D theo khối (thẻ tương tác nhiều lớp)
 
 - Mỗi khối (6, 7, 8, 9) có bộ thẻ riêng, tối đa **1000 thẻ/khối** (`CARD.MAXID` trong `js/lop-tuong-tac.js`). Góc thẻ ghi `K6·25` = khối 6, thẻ số 25. Thẻ số 1–400 có hình giống hệt bản cũ.
 - Khối lấy từ con số đầu tiên trong cột Lớp (`6/11`, `6A11` → khối 6).

@@ -384,7 +384,7 @@ fieldset.fs{min-width:0}
 #scanner .sc-top{flex-wrap:wrap}
 #scanner .sc-bar{flex-wrap:wrap}
 #scanner #scLop{white-space:nowrap}
-body:has(#scanner) .ov{z-index:2100}
+/* (cũ) đã thay bằng .ov.tren */
 
 /* ===== Chấm 3 phần bằng thẻ: nhiều lựa chọn, đúng sai, trả lời ngắn ===== */
 .pj-so{display:inline-block;background:#ff8f00;color:#fff;font-weight:800;border-radius:999px;padding:4px 18px;margin-bottom:6px;font-size:clamp(26px,4vw,48px);line-height:1.2}.pj-so small{font-size:.45em;font-weight:700;opacity:.9}
@@ -459,3 +459,62 @@ table.bangma.to th,table.bangma.to td{font-size:30px;padding:8px 22px}
 #xdiem{background:#1a1a1a;align-items:center;justify-content:center}
 #xdiem .xd-khung{width:min(100vw,calc(100vh * 16 / 9));height:min(100vh,calc(100vw * 9 / 16));display:flex;flex-direction:column;background:#fff;overflow:hidden}
 @media(orientation:portrait){#xdiem .xd-khung{width:100%;height:100%}}
+
+/* ===== KHUNG CỬA SỔ 16:9 + NÚT ◀ – ☐ ✕ (bản 17/12/2026) =====
+   Mọi cửa sổ mở ra chiếm trọn khung 16:9 giữa màn hình; phần nội dung cuộn được (có thanh kéo),
+   thanh nút phía dưới luôn hiện – không bao giờ bị khuất. */
+.ov:not(.ovnarrow){align-items:center;overflow:hidden;padding:1vh 1vw}
+.panel.win169{width:min(98vw,calc(96vh * 16 / 9));height:min(96vh,calc(98vw * 9 / 16));max-width:none;margin:auto;display:flex;flex-direction:column}
+.panel.win169>.pb{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+.panel.win169>.pf,.panel.win169>.ph{flex:none}
+.panel.win169 .adm-wrap{max-height:none}
+@media(orientation:portrait),(max-width:700px){.ov:not(.ovnarrow){padding:0}.panel.win169{width:100vw;height:100vh;height:100dvh;border-radius:0}}
+.panel .pb::-webkit-scrollbar{width:14px;height:14px}.panel .pb::-webkit-scrollbar-thumb{background:#b48bc9;border-radius:8px;border:3px solid #fff}.panel .pb::-webkit-scrollbar-track{background:#f3ecf7}
+.panel .ph{gap:6px}
+.wbtn{flex:0 0 auto;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:22px;font-weight:900;width:44px;height:44px;border-radius:12px;cursor:pointer;line-height:1;padding:0}
+.wbtn:hover,.panel .ph .x:hover{background:rgba(255,255,255,.35)}
+.panel .ph .x:hover{background:#e53935}
+/* phóng to: lấp kín màn hình */
+.ov.wmaxi{padding:0!important}
+.ov.wmaxi>.panel{width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;border-radius:0!important;margin:0!important;display:flex;flex-direction:column}
+.ov.wmaxi>.panel>.pb{flex:1 1 auto;min-height:0;overflow:auto}
+/* thu nhỏ: chỉ còn thanh tiêu đề ở đáy màn hình, nhìn thấy cửa sổ bên dưới */
+.ov.wmini{background:transparent!important;pointer-events:none;align-items:flex-end!important;justify-content:flex-start!important;padding:0 0 8px calc(8px + var(--wi,0) * 330px)!important}
+.ov.wmini>.panel{pointer-events:auto;width:320px!important;height:auto!important;max-width:320px!important;margin:0!important;border-radius:12px;cursor:pointer}
+.ov.wmini>.panel>.pb,.ov.wmini>.panel>.pf{display:none!important}
+.ov.wmini .ph h2{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov.wmini .wbtn,.ov.wmini .ph .x{width:34px;height:34px;font-size:17px}
+/* các màn hình toàn phần tự vẽ (quét thẻ, xem điểm câu) */
+.wtop .wbtn{background:rgba(255,255,255,.18)}
+.wtop .wbtn.dk{background:#fff;color:#8e1f8f}
+#scanner.wmini,#xdiem.wmini{inset:auto auto 8px calc(8px + var(--wi,0) * 330px)!important;width:320px;height:auto!important;border-radius:12px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.5);background:#222!important}
+#scanner.wmini>:not(.sc-top),#xdiem.wmini .xd-khung>:not(.xd-top){display:none!important}
+#xdiem.wmini .xd-khung{width:320px!important;height:auto!important}
+#xdiem.wmini .xd-t small,#xdiem.wmini .xd-t span{display:none}
+/* xem điểm câu: thống kê số em theo số ý đúng + bảng */
+#xdiem .xd-tk{display:flex;gap:8px;padding:8px 10px;background:#f6eef7;flex:none;flex-wrap:wrap}
+#xdiem .xd-tk-o{flex:1 1 0;min-width:120px;display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:0 6px;background:#fff;border-left:10px solid var(--m);border-radius:10px;padding:4px 10px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+#xdiem .xd-tk-o b{font-size:clamp(24px,2.6vw,44px);color:var(--m);line-height:1}#xdiem .xd-tk-o span{font-weight:700;color:#555}
+#xdiem .xd-tk-o small{font-size:clamp(11px,1vw,15px);color:#333;line-height:1.2;font-weight:700}
+#xdiem .xd-y{font-size:clamp(12px,1.05vw,17px);font-weight:800;background:rgba(255,255,255,.28);border-radius:6px;padding:0 6px;margin:1px 0}
+#xdiem .xd-bang{display:none;flex:1;overflow:auto;padding:8px}#xdiem.xd-dangbang .xd-bang{display:block}#xdiem.xd-dangbang .xd-grid{display:none}
+#xdiem .xd-bang .adm-table{width:100%;font-size:clamp(13px,1.2vw,18px)}
+#xdiem .xd-top .wbtn{width:48px;height:48px}
+/* trình chiếu câu đúng sai: đủ bối cảnh + 4 nhận định */
+.pj-ctx{font-size:clamp(17px,2vw,28px)}
+.pj-tf{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.pj-tf li{display:flex;gap:10px;align-items:flex-start;border:3px solid #e3d8ec;border-radius:12px;padding:6px 12px;font-size:clamp(16px,1.9vw,26px);background:#fff;line-height:1.3}
+.pj-tf li>b{flex:none;color:#8e1f8f;font-size:1.15em}.pj-tf li>span{flex:1}
+.pj-tf li em{flex:none;font-style:normal;font-size:.7em;font-weight:800;color:#8e1f8f;align-self:center}
+.pj-tf li strong{flex:none;background:#1b8a4b;color:#fff;border-radius:8px;padding:0 10px;align-self:center}
+.pj-tf li.cur{border-color:#ff8f00;background:#fff6e5;box-shadow:0 0 0 3px #ffd59a}
+.pj-tf li.xong{opacity:.75}.pj-tf li.xong em{color:#2e7d32}
+.pj-doc{font-size:clamp(16px,1.7vw,24px);background:#e8f4fd;border:2px solid #1565c0;border-radius:12px;padding:8px 14px}
+.pj-tf+.pj-os.two{margin-top:6px}.pj-tf+.pj-os.two .pj-o{padding:6px 12px}
+/* thẻ tương tác: chọn chế độ */
+.the-chon{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 12px}
+@media(max-width:700px){.the-chon{grid-template-columns:1fr}}
+.the-big{font:inherit;text-align:left;border:3px solid #d9c3e6;background:#fbf6fd;color:#4a0f55;border-radius:16px;padding:14px 16px;cursor:pointer;font-size:20px;font-weight:800;display:flex;flex-direction:column;gap:6px}
+.the-big small{font-size:14px;font-weight:500;color:#5b4a66}.the-big.on{border-color:#8e1f8f;background:#8e1f8f;color:#fff}.the-big.on small{color:#f3e5f5}
+.the-buoc{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
+.ov.tren{z-index:2100!important}
