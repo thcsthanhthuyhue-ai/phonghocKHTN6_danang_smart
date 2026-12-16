@@ -272,6 +272,22 @@ function nhomCau(s) {
 const cauXong = (s, qi) => { const c = nhomCau(s)[qi]; return !!c && c.ks.every(k => Object.keys(s.ans[k] || {}).length); };
 const nhacChuaXong = c => c.p === 'tf' ? 'Câu đúng sai: hãy quét đủ 4 ý a), b), c), d) rồi mới xem điểm' : c.p === 'sa' ? `Câu trả lời ngắn: hãy quét đủ ${c.ks.length} lượt (${c.ks.length / 2} kí tự) rồi mới xem điểm` : 'Hãy quét câu này trước khi xem điểm';
 /* ---------- XEM ĐIỂM TỪNG CÂU – toàn màn hình, mỗi học sinh một ô màu ---------- */
+/* tên gọn cho màn hình lớn: tên gọi (trùng tên thì thêm tên đệm); x.nm = họ tên đầy đủ → gán x.gon */
+function tenGon(O) {
+  const tu = x => String(x.nm).trim().split(/\s+/), goi = x => tu(x).slice(-1)[0], dem = {};
+  O.forEach(x => dem[norm(goi(x))] = (dem[norm(goi(x))] || 0) + 1);
+  O.forEach(x => x.gon = /^Thẻ số/.test(x.nm) ? x.nm : dem[norm(goi(x))] > 1 ? tu(x).slice(-2).join(' ') : goi(x));
+  return O;
+}
+/* ---------- BẢNG THEO DÕI QUÉT trên màn chiếu (1/4 màn hình): xanh = đã quét lượt này (hạ thẻ), đỏ = chưa quét (giữ thẻ) ---------- */
+function bangQuetHTML(s, k) {
+  const a = (s.ans && s.ans[k]) || {}, studs = sesStudents(s);
+  const O = tenGon((studs.length ? studs.map(x => ({ id: x.id, nm: x.name, sbd: x.sbd ? String(x.sbd) : '' }))
+    : Object.keys(a).map(Number).sort((x, y) => x - y).map(id => ({ id, nm: 'Thẻ số ' + id, sbd: '' }))));
+  const got = O.filter(x => a[x.id]).length, hang = Math.max(1, Math.ceil(O.length / 4));
+  return `<div class="hs-dau"><div class="hs-so"><b>${got}</b>/${O.length || '–'} <small>đã quét</small></div><div class="hs-cu"><span><i class="xanh"></i>Đã quét – hạ thẻ</span><span><i class="do"></i>Chưa quét – giữ thẻ</span></div></div>
+    <div class="hs-luoi" style="--r:${hang}">${O.map(x => `<div class="hs-o ${a[x.id] ? 'xanh' : 'do'}" title="${esc(x.nm)}"><span>${esc(x.sbd || x.id)}</span><b>${esc(x.gon)}</b></div>`).join('') || '<p class="note">Chưa có danh sách học sinh – ô hiện theo số thẻ khi bắt đầu quét.</p>'}</div>`;
+}
 const MAU_O = { 4: ['#1565c0', 'Xanh dương'], 3: ['#2e9d3a', 'Xanh lá'], 2: ['#ef7d00', 'Cam'], 1: ['#e754a0', 'Hồng'], 0: ['#d32f2f', 'Đỏ'] };
 function xemDiemCau(s, k, opt = {}) {
   const NH = nhomCau(s), B = buocPhien(s), qi = (B[k] || B[0]).qi, c = NH[qi]; if (!c) return;
@@ -283,24 +299,21 @@ function xemDiemCau(s, k, opt = {}) {
     const lv = !got.some(Boolean) ? 0 : c.p === 'tf' ? o.dung : (o.pts ? 4 : 0);
     let tong = 0; for (let i = 0; i <= qi; i++) tong += chamCauThe(NH[i].p, NH[i].keys, gotOf(NH[i], id)).pts; // điểm cộng dồn đến câu này
     return { id, nm: r ? r.name : 'Thẻ số ' + id, sbd: r && r.sbd ? String(r.sbd) : '', lop: r ? r.lop : '', lv, pts: o.pts, tong: Math.round(tong * 10000) / 10000, hien: got.some(Boolean) ? o.hien : 'không trả lời' }; });
-  /* tên gọn cho màn hình lớn: SBD – tên (trùng tên thì thêm tên đệm); chưa có SBD thì dùng số thẻ */
-  const tu = x => String(x.nm).trim().split(/\s+/), goi = x => tu(x).slice(-1)[0], demTen = {};
-  O.forEach(x => demTen[norm(goi(x))] = (demTen[norm(goi(x))] || 0) + 1);
-  O.forEach(x => { x.gon = /^Thẻ số/.test(x.nm) ? x.nm : demTen[norm(goi(x))] > 1 ? tu(x).slice(-2).join(' ') : goi(x); x.ma = x.sbd || String(x.id); });
+  tenGon(O); O.forEach(x => x.ma = x.sbd || String(x.id));
   const dem = [4, 3, 2, 1, 0].map(l => O.filter(x => x.lv === l).length);
   const ten = (s.cau ? PHAN[c.p] + ' · ' : '') + 'Câu ' + c.so, maxTong = NH.slice(0, qi + 1).reduce((t, n) => t + chamCauThe(n.p, n.keys, n.keys).max, 0);
   const chu = c.p === 'tf' ? [[4, 'đúng 4 ý · 0,5 đ'], [3, 'đúng 3 ý · 0,25 đ'], [2, 'đúng 2 ý · 0,125 đ'], [1, 'đúng 1 ý · 0,0625 đ'], [0, 'đúng 0 ý / không trả lời · 0 đ']]
     : [[4, 'Đúng · 0,25 đ'], [0, 'Sai / không trả lời · 0 đ']];
   const old = document.getElementById('xdiem'); if (old) old.remove();
   const el = document.createElement('div'); el.id = 'xdiem';
-  el.innerHTML = `<div class="xd-top"><button class="btn xd-back" id="xdBack" title="Quay lại">↩ Quay lại</button><div class="xd-t"><b>📊 ${esc(ten)}</b> <span>📌 ${esc(s.title)}</span><small>Đáp án: <b>${esc(hienDA(c.p, c.keys))}</b> · ${O.length} học sinh · Điểm “Tổng” = cộng dồn từ câu đầu đến câu này (tối đa ${vnDiem(maxTong)} đ)</small></div><button class="xd-x" id="xdX" title="Đóng">✕</button></div>
+  el.innerHTML = `<div class="xd-khung"><div class="xd-top"><button class="btn xd-back" id="xdBack" title="Quay lại">↩ Quay lại</button><div class="xd-t"><b>📊 ${esc(ten)}</b> <span>📌 ${esc(s.title)}</span><small>Đáp án: <b>${esc(hienDA(c.p, c.keys))}</b> · ${O.length} học sinh · Điểm “Tổng” = cộng dồn từ câu đầu đến câu này (tối đa ${vnDiem(maxTong)} đ)</small></div><button class="xd-x" id="xdX" title="Đóng">✕</button></div>
     <div class="xd-leg">${chu.map(([l, t]) => `<span><i style="background:${MAU_O[l][0]}"></i>${t}: <b>${dem[[4, 3, 2, 1, 0].indexOf(l)]}</b></span>`).join('')}</div>
-    <div class="xd-grid" style="--n:${Math.max(1, O.length)}">${O.map(x => `<div class="xd-o" style="background:${MAU_O[x.lv][0]}"><span class="xd-sbd">${esc(x.ma)}</span><b class="xd-nm" title="${esc(x.nm)}">${esc(x.gon)}</b><span class="xd-h">${esc(x.hien)}</span><span class="xd-d">${x.pts ? '+' : ''}${vnDiem(x.pts)} đ</span><span class="xd-tg">Tổng: <b>${vnDiem(x.tong)}</b> đ</span></div>`).join('') || '<p style="padding:20px">Chưa có học sinh nào.</p>'}</div>`;
+    <div class="xd-grid" style="--n:${Math.max(1, O.length)}">${O.map(x => `<div class="xd-o" style="background:${MAU_O[x.lv][0]}"><span class="xd-sbd">${esc(x.ma)}</span><b class="xd-nm" title="${esc(x.nm)}">${esc(x.gon)}</b><span class="xd-h">${esc(x.hien)}</span><span class="xd-d">${x.pts ? '+' : ''}${vnDiem(x.pts)} đ</span><span class="xd-tg">Tổng: <b>${vnDiem(x.tong)}</b> đ</span></div>`).join('') || '<p style="padding:20px">Chưa có học sinh nào.</p>'}</div></div>`;
   document.body.appendChild(el);
   let fs = false; try { if (opt.full !== false && el.requestFullscreen && !document.fullscreenElement) { el.requestFullscreen().then(() => fs = true).catch(() => {}); } } catch (_) {}
-  const close = () => { document.removeEventListener('keydown', esc1); try { if (fs && document.fullscreenElement) document.exitFullscreen(); } catch (_) {} el.remove(); opt.onClose && opt.onClose(); };
+  const close = () => { if (!el.isConnected) return; document.removeEventListener('keydown', esc1); try { if (fs && document.fullscreenElement) document.exitFullscreen(); } catch (_) {} el.remove(); navDrop('xdiem'); opt.onClose && opt.onClose(); };
   const esc1 = e => { if (e.key === 'Escape') close(); };
-  document.addEventListener('keydown', esc1);
+  document.addEventListener('keydown', esc1); navPush('xdiem', close);
   $('#xdX').onclick = close; $('#xdBack').onclick = close;
 }
 const hienDA = (p, keys) => chamCauThe(p, keys, keys).hien; // đáp án dạng dễ đọc: A · ĐSĐS · 1,5
@@ -392,8 +405,9 @@ function projector(s, k = 0, quayLai) {
   if (!quayLai && !$('#proj.show')) PJ_HIST = [];
   const old = LANG, N = s.key.length, NB = nhanBuoc(s, k);
   const link = sesLink(s);
-  const ov = modal('proj', `🖥 ${esc(s.title)} – ${esc(NB.chinh)} · lượt ${k + 1}/${N}`, `<div class="pj"><div class="pj-ten">📌 Bài: <b>${esc(s.title)}</b></div><div class="pj-so">${esc(NB.chinh)}<small> · lượt ${k + 1}/${N}</small></div>${cauTrinhChieu(s, k)}
-    <p class="pj-hint">🪪 Giơ thẻ: xoay chữ cái em chọn lên <b>phía trên</b>.</p><div class="pj-key" id="pjKey" hidden>✔ Đáp án đúng: <b>${s.key[k]}</b></div></div>`,
+  const moi = () => { const c = store.get(LS_CSES, null); return c && c.id === s.id ? c : s; }; // phiên mới nhất (máy này vừa quét)
+  const ov = modal('proj', `🖥 ${esc(s.title)} – ${esc(NB.chinh)} · lượt ${k + 1}/${N}`, `<div class="pj pj-khung"><div class="pj-trai"><div class="pj-ten">📌 Bài: <b>${esc(s.title)}</b></div><div class="pj-so">${esc(NB.chinh)}<small> · lượt ${k + 1}/${N}</small></div>${cauTrinhChieu(s, k)}
+    <p class="pj-hint">🪪 Giơ thẻ: xoay chữ cái em chọn lên <b>phía trên</b>.</p><div class="pj-key" id="pjKey" hidden>✔ Đáp án đúng: <b>${s.key[k]}</b></div></div><aside class="pj-hs" id="pjHs">${bangQuetHTML(moi(), k)}</aside></div>`,
     `<button class="btn ghost" id="pjUndo" title="Quay lại thao tác trước">↩ Quay lại</button><button class="btn ghost" id="pjPrev" ${k ? '' : 'disabled'}>◀ Câu trước</button><button class="btn" id="pjShow">👁 Hiện đáp án</button><button class="btn" id="pjDiem">📊 Xem điểm câu</button>${link ? '<button class="btn" id="pjQR">📱 Mã QR cho điện thoại quét</button>' : ''}<button class="btn main" id="pjNext">${k < N - 1 ? (buocPhien(s)[k + 1].qi === NB.b.qi ? 'Lượt tiếp ▶' : 'Câu tiếp ▶') : 'Kết thúc'}</button>`);
   ov.classList.add('projector');
   $('#pjPrev').onclick = () => { PJ_HIST.push(k); projector(s, k - 1, true); }; $('#pjShow').onclick = () => $('#pjKey').hidden = !$('#pjKey').hidden;
@@ -402,6 +416,8 @@ function projector(s, k = 0, quayLai) {
   $('#pjDiem').onclick = () => { const cur = store.get(LS_CSES, null); xemDiemCau(cur && cur.id === s.id ? cur : s, k); };
   if (link) $('#pjQR').onclick = () => showQR(link, 'Mở phiên chấm trên điện thoại', 'Thầy cô dùng camera điện thoại quét mã này để mở chế độ quét thẻ (cần mật khẩu quản trị).');
   document.onkeydown = e => { if (!$('#proj.show')) { document.onkeydown = null; return; } if (e.key === 'ArrowRight') $('#pjNext').click(); if (e.key === 'ArrowLeft' && k) $('#pjPrev').click(); };
+  clearInterval(projector.t); let cu = ''; // cập nhật ô xanh/đỏ khi máy này quét thẻ
+  projector.t = setInterval(() => { if (!$('#proj.show') || !$('#pjHs')) return clearInterval(projector.t); const h = bangQuetHTML(moi(), k); if (h !== cu) { cu = h; $('#pjHs').innerHTML = h; } }, 1500);
   LANG = old;
 }
 function showQR(link, title, note) {
@@ -414,7 +430,7 @@ function showQR(link, title, note) {
 
 /* ---------- QUÉT THẺ BẰNG CAMERA ---------- */
 let SCAN = null;
-async function openScanner(s) {
+async function openScanner(s, mo = {}) {
   if (SCAN) return;
   const studs = sesStudents(s), N = s.key.length;
   const el = document.createElement('div'); el.id = 'scanner'; document.body.appendChild(el); document.body.style.overflow = 'hidden';
@@ -423,7 +439,7 @@ async function openScanner(s) {
   <div class="sc-bar"><button class="btn" id="scUndo" title="Quay lại thao tác trước">↩</button><button class="btn" id="scPrev">◀</button><div class="sc-cnt" id="scCnt"></div><button class="btn warm" id="scGo" hidden>📷 Quét</button><button class="btn warm" id="scNext">Câu tiếp ▶</button><button class="btn" id="scDiem">📊 Điểm câu</button><button class="btn main" id="scEnd">🏁 Chấm điểm</button></div>
   <div class="sc-stat" id="scStat"></div><div class="sc-list" id="scList"></div>`;
   const VKEY = 'PDLA_scan_view_' + s.id; let view = null; try { const v = JSON.parse(localStorage.getItem(VKEY) || 'null'); if (Array.isArray(v) && v.length) view = new Set(v); } catch (_) {}
-  SCAN = { s, k: s.cur || 0, studs, hist: {}, showKey: false, stop: false, stream: null, lastLocal: 0, undo: [], dung: false };
+  SCAN = { s, k: s.cur || 0, studs, hist: {}, showKey: false, stop: false, stream: null, lastLocal: 0, undo: [], dung: false, veLai: mo.veLai || null };
   const shown = () => view ? studs.filter(x => view.has(x.lop)) : studs; // chỉ hiển thị các lớp giáo viên chọn
   const v = $('#scV'), cv = $('#scC'), ctx = cv.getContext('2d'), work = document.createElement('canvas'), wctx = work.getContext('2d', { willReadFrequently: true });
   const name = id => { const r = studs.find(x => x.id === id); if (!r && rosterAll().length) return null; return r ? r.name : 'Thẻ số ' + id; };
@@ -441,7 +457,9 @@ async function openScanner(s) {
     $('#scList').innerHTML = ids.map(id => { const r = studs.find(x => x.id === id), x = a[id]; const ok = SCAN.showKey && x ? (x === s.key[SCAN.k] ? ' ok' : ' no') : '';
       return `<div class="sc-s${x ? ' got' : ''}${ok}"><span class="n">${id}</span><span class="nm" title="${esc(r ? r.name : '')}">${esc(r ? r.name.split(' ').slice(-2).join(' ') : 'Thẻ số ' + id)}</span><b>${x ? (ghep ? kiTuTu(ghep[id], x) || '?' : x) : '–'}</b></div>`; }).join('') || '<p class="note" style="padding:8px">Chưa có danh sách học sinh – kết quả hiện theo số thẻ.</p>';
   };
-  const close = () => { clearInterval(SCAN.poll); SCAN.stop = true; if (SCAN.stream) SCAN.stream.getTracks().forEach(t => t.stop()); el.remove(); SCAN = null; if (!document.querySelector('.ov.show')) document.body.style.overflow = ''; if (!s.cloud) store.set(LS_CSES, s); };
+  /* đóng máy quét; giu = true: chuyển sang màn hình khác (bảng điểm) nên chưa trở về màn hình trước */
+  const close = giu => { if (!SCAN) return; const veLai = SCAN.veLai; clearInterval(SCAN.poll); SCAN.stop = true; if (SCAN.stream) SCAN.stream.getTracks().forEach(t => t.stop()); el.remove(); SCAN = null; if (!document.querySelector('.ov.show')) document.body.style.overflow = ''; if (!s.cloud) store.set(LS_CSES, s); navDrop('scanner'); if (giu !== true && veLai) veLai(); };
+  navPush('scanner', () => close());
   $('#scX').onclick = async () => { if (await confirmBox('Thoát quét thẻ?', 'Các câu đã quét vẫn được giữ trong phiên này.', 'Thoát')) close(); };
   $('#scKey').onclick = () => { SCAN.showKey = !SCAN.showKey; drawList(); };
   $('#scLop').onclick = () => {
@@ -470,7 +488,7 @@ async function openScanner(s) {
   $('#scPrev').onclick = () => { if (SCAN.k > 0) setK(SCAN.k - 1); };
   $('#scNext').onclick = () => { if (SCAN.k < N - 1) { setK(SCAN.k + 1); ping(); } else toast('Đã là câu cuối – bấm 🏁 Chấm điểm'); };
   if (s.cloud) SCAN.poll = setInterval(async () => { if (!SCAN || Date.now() - SCAN.lastLocal < 3000) return; try { const r = await LIVE.pull(s.id); if (r && SCAN && r.cur !== SCAN.k) { SCAN.k = s.cur = r.cur; SCAN.hist = {}; SCAN.cho = true; drawList(); ping(); } } catch (_) {} }, 2000);
-  $('#scEnd').onclick = () => { close(); cardResults(s, { from: 'scan' }); };
+  $('#scEnd').onclick = () => { const veLai = SCAN.veLai; close(true); cardResults(s, { from: 'scan', veLai }); };
   drawList();
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Trình duyệt không cho dùng camera ở chế độ này. Hãy mở trang bằng link https (đã đăng lên web) trong Chrome/Safari.');
@@ -533,8 +551,10 @@ function cardResults(s, opt = {}) {
     (s.cau ? '<p class="note">Nhiều lựa chọn 0,25 điểm/câu. Đúng sai (A = Đúng, B = Sai): 1 ý đúng 0,0625 – 2 ý 0,125 – 3 ý 0,25 – 4 ý 0,5 điểm. Trả lời ngắn: đúng toàn bộ kí tự 0,25 điểm, sai một kí tự 0 điểm (? = cặp thẻ không thành kí tự, _ = thiếu lượt).</p>' : '') +
     `<div class="qdist">${keyStr.map((k, i) => { const co = rows.filter(r => r.chi[i].replace(/[–_]/g, '')), ok = co.filter(r => r.chi[i] === k).length; return `<span title="${ten(i)}">${ten(i)}: ${co.length ? Math.round(ok / co.length * 100) : 0}%</span>`; }).join('')}</div>` + tb,
     `<button class="btn ghost" id="crUndo">↩ Quay lại</button><button class="btn" id="crA">📈 Phân tích câu hỏi</button><button class="btn" id="crX">⬇ Excel</button><button class="btn" id="crBack">📷 Quét tiếp</button><button class="btn main" id="crSave">💾 Lưu vào kết quả${NET.kind() !== 'local' ? ' & gửi máy chủ' : ''}</button>`);
-  $('#crBack').onclick = () => { closeModal('cres'); openScanner(s); };
-  $('#crUndo').onclick = () => { closeModal('cres'); if (opt.from === 'scan') openScanner(s); };
+  const dong = () => { closeModal('cres'); if (opt.veLai) opt.veLai(); }; // đóng bảng điểm → về màn hình đã mở máy quét (quản trị)
+  $('#cres .ph .x').onclick = dong;
+  $('#crBack').onclick = () => { closeModal('cres'); openScanner(s, { veLai: opt.veLai }); };
+  $('#crUndo').onclick = () => { if (opt.from === 'scan') { closeModal('cres'); openScanner(s, { veLai: opt.veLai }); } else dong(); };
   $('#crA').onclick = () => analysisModal(s);
   $('#crX').onclick = () => download(buildXlsx({ name: 'ChamThe', title: 'KẾT QUẢ CHẤM BẰNG THẺ ABCD – ' + s.title, sub: ['Đáp án: ' + keyHien(s) + ' · Xuất lúc ' + fmtStamp(new Date().toISOString())],
     head: ['Thẻ', 'Họ và tên', 'Số báo danh', 'Lớp', 'Trường', ...keyStr.map((k, i) => ten(i) + ' (' + k + ')'), 'Số câu đúng', 'Số câu', 'Điểm', 'Điểm thang 10'], widths: [6, 26, 12, 8, 22, ...nhom.map(c => c.p === 'tf' ? 20 : 9), 11, 8, 8, 12],
@@ -544,7 +564,7 @@ function cardResults(s, opt = {}) {
     for (const r of rows) { if (!r.done) continue; const rec = { id: 'C' + s.id + '_' + r.id, mode: 'card', topic: 'CARD', topicName: s.title, lang: 'vi', name: r.name, sbd: r.sbd, lop: r.lop, truong: r.truong,
       p1: r.pts, p2: 0, p3: 0, score: r.pts, score10: r.s10, max: maxP, dur: 0, startAt: s.created, submitAt: now, warns: 0, auto: '', card: r.id, answers: r.ans, keyStr: s.key, schoolId: s.school || '', examSchool: s.school || '', examOwner: s.owner || '' };
       const i = cur.findIndex(x => x.id === rec.id); if (i >= 0) cur[i] = rec; else cur.push(rec); n++; NET.addResult(rec); }
-    store.set(LS_RES, cur); toast(`✔ Đã lưu ${n} bài vào bảng kết quả`); closeModal('cres');
+    store.set(LS_RES, cur); toast(`✔ Đã lưu ${n} bài vào bảng kết quả`); dong();
   };
 }
 
@@ -602,7 +622,7 @@ function cardAdminBind() {
     $('#kCur').innerHTML = `<p><b>${esc(s.title)}</b> · ${soCau(s)} câu · Lớp: ${esc(lopTen(s.lop))} · Đã quét ${done}/${s.key.length} lượt · Đáp án: <span class="mono">${esc(keyHien(s))}</span></p>
       <div class="row">${s.qs ? '<button class="btn main" id="kProj">🖥 Trình chiếu câu hỏi</button>' : ''}<button class="btn warm" id="kScan">📷 Quét thẻ trên máy này</button><button class="btn" id="kQR">📱 Mã QR cho điện thoại</button><button class="btn" id="kRes">🏁 Xem điểm</button></div>`;
     if (s.qs) $('#kProj').onclick = () => projector(s, 0);
-    $('#kScan').onclick = () => { closeModal('admin'); openScanner(s); };
+    $('#kScan').onclick = () => { const veLai = typeof renderAdmin === 'function' && !CITY.on() ? () => adminLogin().then(ok => ok && renderAdmin('card')) : null; closeModal('admin'); openScanner(s, { veLai }); };
     $('#kRes').onclick = () => cardResults(s);
     $('#kQR').onclick = () => { const l = sesLink(s); if (!l) return toast('Hãy nhập địa chỉ web của phần mềm ở thẻ 🔗 Phát đề trước'); showQR(l, 'Mở phiên chấm trên điện thoại', 'Quét bằng camera điện thoại của giáo viên. Trang mở thẳng chế độ quét thẻ (cần mật khẩu quản trị).'); };
   };

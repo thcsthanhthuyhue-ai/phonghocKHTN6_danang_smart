@@ -31,6 +31,8 @@ const HD = {
     '<b>Tạo phiên</b>: đặt tên, chọn lớp, nguồn câu hỏi (ngân hàng đề để trình chiếu, hoặc đề giấy – nhập dãy đáp án), số câu → <b>Tạo phiên</b>.',
     'Trên máy chiếu bấm <b>🖥 Trình chiếu</b>: câu hỏi hiện lên; học sinh xoay thẻ để chữ cái mình chọn ở <b>phía trên</b> rồi giơ thẻ.',
     'Giáo viên mở app trên điện thoại → chọn phiên → quét cả lớp một lượt. Máy chiếu cập nhật ngay số học sinh đã trả lời và tỉ lệ đúng.',
+    'Màn chiếu tỉ lệ <b>16:9</b>: <b>3/4</b> bên trái là câu hỏi, <b>1/4</b> bên phải là ô của từng học sinh (số báo danh + tên, xếp 4 cột). Điện thoại quét đến em nào, ô của em đó chuyển <b style="color:#2e9d3a">XANH</b> (em hạ thẻ); ô <b style="color:#d32f2f">ĐỎ</b> là em chưa được quét (giữ nguyên thẻ để giáo viên quét tiếp).',
+    'Nút <b>◀ quay lại</b> của trình duyệt/điện thoại chỉ đóng màn hình đang mở và trở về màn hình ngay trước đó (ví dụ: Xem điểm câu → Trình chiếu → Quản trị), không thoát khỏi phần mềm nên không phải đăng nhập lại.',
     '<b>📈 Phân tích</b>: độ khó, độ phân biệt của từng câu, phương án nhiễu. <b>🏁 Điểm</b>: bảng điểm từng học sinh, xuất Excel.'] },
   card: null, // dùng chung nội dung với "live" (chế độ máy đơn)
   pub: { t: 'Phát đề bằng link và mã QR', b: [

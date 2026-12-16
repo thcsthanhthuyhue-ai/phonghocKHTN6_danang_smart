@@ -344,11 +344,13 @@ function openLab(id) {
   const fr = $('#labFrame');
   if (fr.dataset.t !== id) {
     const t = TOPICS.find(x => x.id === id);
-    fr.src = t && t.lab ? t.lab : 'about:blank'; fr.dataset.t = id;
+    const url = t && t.lab ? t.lab : 'about:blank'; // replace(): đổi bài không tạo thêm bước lịch sử (nút quay lại về đúng trang chủ)
+    try { if (fr.dataset.t && fr.contentWindow) fr.contentWindow.location.replace(new URL(url, location.href).href); else fr.src = url; } catch (_) { fr.src = url; }
+    fr.dataset.t = id;
   }
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); navPush('lab', goHome);
 }
-function goHome() { CUR_TOPIC = null; $('#labView').hidden = true; $('#home').hidden = false; renderHome(); }
+function goHome() { CUR_TOPIC = null; $('#labView').hidden = true; $('#home').hidden = false; renderHome(); navDrop('lab'); }
 
 /* ================== CHỌN CÂU HỎI CHO MỘT LẦN LÀM BÀI ================== */
 function buildPaper(topic, cfg) {
@@ -994,7 +996,7 @@ function renderAdmin(tab) {
   <div class="adm-sec" id="adm-gv">
     <p><b>Đề của giáo viên</b>: tải đề <b>Word (.docx)</b> hoặc <b>PDF</b> lên – phần mềm tự <b>định dạng lại theo mẫu</b> (tách phương án, nhận đáp án từ dòng "Đáp án", từ phương án gạch chân/tô đỏ hoặc từ bảng đáp án cuối đề, xếp câu vào đúng Phần I – II – III, bỏ phần tự luận). Thầy cô xem lại, tải bản Word đã chuẩn hoá nếu cần sửa, rồi bấm <b>Dùng đề này</b> (cần mật khẩu cấp cao). Học sinh thấy thêm mục <b>"${esc(gvTitle())}"</b>; mỗi lần làm bài phần mềm tự trộn câu và trộn phương án A, B, C, D.</p>
     <div class="row"><button class="btn" id="wTpl">⬇ Tải mẫu đề (.docx)</button><label class="btn main">🛠 Định dạng đề theo mẫu – tải đề Word / PDF lên<input type="file" id="wFile" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></label><button class="btn" id="wCur">⬇ Tải đề đang dùng (Word chuẩn)</button><button class="btn ghost" id="wDel">🗑 Xoá đề của giáo viên</button></div>
-    <div class="fb" id="wFb"></div><div id="wNorm"></div><div id="wPrev"></div></div>
+    <div class="fb" id="wFb"></div><div id="wNorm"></div><div id="wPrev"></div>${xuatCHHTML()}</div>
   <div class="adm-sec" id="adm-pub">${pubAdminHTML()}</div>
   <div class="adm-sec" id="adm-card">${cardAdminHTML()}</div>
   <div class="adm-sec" id="adm-srv">
@@ -1103,6 +1105,7 @@ function renderAdmin(tab) {
   };
   drawGV();
   $('#wTpl').onclick = () => download(makeDocxTemplate(), 'Mau_de_dinh_dang_Word_PhongDoLuongAo_KHTN6.docx');
+  xuatCHBind();
   $('#wFile').onchange = async e => {
     const f = e.target.files[0]; if (!f) return; e.target.value = '';
     feedback($('#wFb'), 'info', '⏳ Đang đọc và định dạng lại đề "' + esc(f.name) + '"…'); $('#wNorm').innerHTML = '';

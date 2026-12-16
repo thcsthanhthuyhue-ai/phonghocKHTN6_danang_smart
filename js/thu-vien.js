@@ -393,16 +393,34 @@ function parseCSV(text) {
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
 
 /* ================== Khung giao diện chung ================== */
+/* ===== NÚT QUAY LẠI (◀ của trình duyệt / điện thoại): mỗi màn hình mở ra ghi một bước vào lịch sử,
+   bấm quay lại chỉ đóng màn hình trên cùng và trở về màn hình ngay trước đó – không thoát khỏi phần mềm ===== */
+const NAV = { st: [], skip: 0, on: !!(window.history && history.pushState), khong: new Set(['exam', 'toast']) };
+function navPush(id, close) {
+  if (!NAV.on || NAV.khong.has(id) || NAV.st.some(x => x.id === id)) return;
+  NAV.st.push({ id, close }); try { history.pushState({ nav: id, n: NAV.st.length }, ''); } catch (_) {}
+}
+function navDrop(id) { // màn hình được đóng bằng nút trong phần mềm: bỏ bước lịch sử tương ứng
+  const i = NAV.st.findIndex(x => x.id === id); if (i < 0) return;
+  NAV.st.splice(i, 1); NAV.skip++; try { history.back(); } catch (_) { NAV.skip--; }
+}
+window.addEventListener('popstate', () => {
+  if (NAV.skip > 0) { NAV.skip--; return; }
+  const t = NAV.st.pop(); if (!t) return;
+  try { t.close(); } catch (_) {}
+});
 function modal(id, title, bodyHTML, footHTML, narrow) {
   let ov = document.getElementById(id);
+  const daMo = !!(ov && ov.classList.contains('show'));
   if (!ov) { ov = document.createElement('div'); ov.className = 'ov'; ov.id = id; }
   document.body.appendChild(ov); // luôn đưa hộp mới mở lên trên cùng
   ov.innerHTML = `<div class="panel ${narrow ? 'narrow' : ''}" role="dialog" aria-modal="true"><div class="ph"><h2>${title}</h2><button class="x" aria-label="Đóng">✕</button></div><div class="pb">${bodyHTML}</div>${footHTML ? `<div class="pf">${footHTML}</div>` : ''}</div>`;
   ov.querySelector('.x').onclick = () => closeModal(id);
   ov.classList.add('show'); document.body.style.overflow = 'hidden';
+  if (!daMo) navPush(id, () => { const o = document.getElementById(id); if (!o || !o.classList.contains('show')) return; const x = o.querySelector('.ph .x'); if (x) x.click(); else closeModal(id); });
   return ov;
 }
-function closeModal(id) { const o = document.getElementById(id); if (o) o.classList.remove('show'); if (!document.querySelector('.ov.show')) document.body.style.overflow = ''; }
+function closeModal(id) { const o = document.getElementById(id); if (o) o.classList.remove('show'); if (!document.querySelector('.ov.show')) document.body.style.overflow = ''; navDrop(id); }
 function askPassword(title, note) {
   return new Promise(res => {
     const ov = modal('pwBox', title, `<p>${note}</p><input type="password" class="inp" id="pwIn" autocomplete="off" placeholder="Nhập mật khẩu"><div class="fb" id="pwFb"></div>`,

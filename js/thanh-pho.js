@@ -200,10 +200,11 @@ function enLabel(e) { return !e || !e.mode || e.mode === 'none' ? '' : e.mode ==
 async function cExam(box, ctx) {
   const { SUP, P, S, schSel } = ctx, sid = SUP ? (CADM.sch === 'ALL' ? null : CADM.sch) : P.school;
   box.innerHTML = `<div class="row">${SUP ? 'Trường: ' + schSel('ceSch', true) : 'Đề của trường ' + schSel()}<label class="btn main">⬆ Đăng đề mới (Word / PDF)<input type="file" id="ceFile" accept=".docx,.pdf" hidden></label><button class="btn" id="ceTpl">⬇ Mẫu đề Word</button></div>
-    <div id="ceNew"></div><div class="fb" id="ceFb"></div><input class="inp zq" type="search" id="ceQ" autocomplete="off" placeholder="🔎 Tìm đề theo tên, môn, lớp, ngày, giáo viên…"><div class="adm-wrap"><table class="adm-table" id="ceT"><tr><td>⏳ Đang tải…</td></tr></table></div>
+    <div id="ceNew"></div><div class="fb" id="ceFb"></div><input class="inp zq" type="search" id="ceQ" autocomplete="off" placeholder="🔎 Tìm đề theo tên, môn, lớp, ngày, giáo viên…"><div class="adm-wrap"><table class="adm-table" id="ceT"><tr><td>⏳ Đang tải…</td></tr></table></div>${xuatCHHTML()}
     <p class="note">Học sinh chọn đề theo <b>trường, khối/lớp, môn, ngày, giáo viên</b>. Mỗi lần vào làm, phần mềm trộn thứ tự câu và phương án A–D. Giáo viên trường khác chỉ làm được đề khi vào với vai thí sinh tự do; kết quả chỉ trường ra đề và trường của học sinh xem được.</p>`;
   if (SUP) $('#ceSch').onchange = e => { CADM.sch = e.target.value; cExam(box, ctx); };
   $('#ceTpl').onclick = async () => download(await makeDocxTemplate(), 'Mau_de_Word_PhongDoLuongAo.docx');
+  xuatCHBind();
   const draw = async () => {
     CITY.clear('exams_' + (sid || 'ALL')); let E = [];
     try { E = await CITY.exams(sid); } catch (e) { $('#ceT').innerHTML = `<tr><td class="rv-no">✘ ${esc(e.message)}</td></tr>`; return; }
@@ -643,8 +644,9 @@ async function cLive(box, ctx) {
     $('#lvList').innerHTML = L.length ? L.map(s => `<div class="gvses"><div class="gvinfo"><b>${esc(s.title)}</b><small>Lớp: ${esc(lopTen(s.lop))} · ${soCau(s)} câu · đã quét ${s.ans.filter(a => Object.keys(a).length).length}/${s.key.length} lượt · ${fmtStamp(s.created)}</small></div>
       <div class="row gvbtn"><button class="btn warm" data-q="${s.id}">📷 Quét</button>${s.qs ? `<button class="btn main sm" data-p="${s.id}">🖥 Trình chiếu</button>` : `<button class="btn main sm" data-p="${s.id}">📊 Theo dõi</button>`}<button class="btn sm" data-a="${s.id}">📈</button><button class="btn sm" data-r="${s.id}">🏁 Điểm</button><button class="btn ghost sm" data-d="${s.id}">🗑</button></div></div>`).join('') : '<p class="note">Chưa có phiên nào.</p>';
     const get = async id => { const s = await LIVE.pull(id); await cardRosterFor(s); if (s.topic && /^EX_/.test(s.topic) && !BANKS[s.topic]) { const e = E.find(x => 'EX_' + x._id === s.topic); if (e) installExam(e, await CITY.examBank(e._id)); } return s; };
-    $$('#lvList [data-p]').forEach(b => b.onclick = async () => { const s = await get(b.dataset.p); closeModal('admin'); liveProjector(s); });
-    $$('#lvList [data-q]').forEach(b => b.onclick = async () => { const s = await get(b.dataset.q); closeModal('admin'); openScanner(s); });
+    const veLai = () => openCityAdmin('live'); // đóng máy chiếu / máy quét → trở lại thẻ Lớp học tương tác (không phải đăng nhập lại)
+    $$('#lvList [data-p]').forEach(b => b.onclick = async () => { const s = await get(b.dataset.p); closeModal('admin'); liveProjector(s, { veLai }); });
+    $$('#lvList [data-q]').forEach(b => b.onclick = async () => { const s = await get(b.dataset.q); closeModal('admin'); openScanner(s, { veLai }); });
     $$('#lvList [data-a]').forEach(b => b.onclick = async () => analysisModal(await get(b.dataset.a)));
     $$('#lvList [data-r]').forEach(b => b.onclick = async () => cardResults(await get(b.dataset.r)));
     $$('#lvList [data-d]').forEach(b => b.onclick = async () => { if (!await confirmBox('Xoá phiên?', 'Dữ liệu quét của phiên sẽ mất (kết quả đã lưu vẫn còn).', 'Xoá')) return; try { await CITY.del('live/' + b.dataset.d); drawList(); } catch (e) { toast('✘ ' + e.message); } });
@@ -653,13 +655,13 @@ async function cLive(box, ctx) {
 }
 /* ---------- MÁY CHIẾU: hiện câu hỏi + thống kê cập nhật liên tục ---------- */
 let PJ = null;
-function liveProjector(s) {
+function liveProjector(s, mo = {}) {
   clearInterval(PJ && PJ.t); PJ = { s, show: false, key: false, hist: [], xem: false };
   const total = () => sesStudents(s).length;
   const draw = () => {
     const k = s.cur || 0, x = s.qs && s.qs[nhanBuoc(s, k).b.qi];
     const q = x ? cauTrinhChieu(s, k, PJ.key) : `<p class="pj-q">${esc(nhanBuoc(s, k).chinh)} (đề giấy)</p>${nhanBuoc(s, k).phu ? `<p class="pj-q tfy">${esc(nhanBuoc(s, k).phu)}</p>` : ''}${nhanBuoc(s, k).b.p === 'sa' ? bangMaHTML(true) : ''}`;
-    const ov = modal('proj', `🖥 ${esc(s.title)} – Câu ${k + 1}/${s.key.length}`, `<div class="pj ${PJ.show ? 'withstats' : ''}"><div><div class="pj-ten">📌 Bài: <b>${esc(s.title)}</b></div><div class="pj-so">${s.cau ? esc(nhanBuoc(s, k).chinh) : 'Câu số ' + (k + 1)}<small> · lượt ${k + 1}/${s.key.length}</small></div>${q}<p class="pj-hint">🪪 Giơ thẻ: xoay chữ cái em chọn lên <b>phía trên</b>.</p>${PJ.key ? `<div class="pj-key">✔ Đáp án đúng: <b>${s.key[k]}</b></div>` : ''}</div>${PJ.show ? `<div class="pj-st">${statsHTML(s, k, total())}</div>` : `<div class="pj-live">👥 Đã nhận <b>${Object.keys(s.ans[k] || {}).length}</b>${total() ? '/' + total() : ''} thẻ</div>`}</div>`,
+    const ov = modal('proj', `🖥 ${esc(s.title)} – Câu ${k + 1}/${s.key.length}`, `<div class="pj pj-khung"><div class="pj-trai"><div class="pj-ten">📌 Bài: <b>${esc(s.title)}</b></div><div class="pj-so">${s.cau ? esc(nhanBuoc(s, k).chinh) : 'Câu số ' + (k + 1)}<small> · lượt ${k + 1}/${s.key.length}</small></div>${q}<p class="pj-hint">🪪 Giơ thẻ: xoay chữ cái em chọn lên <b>phía trên</b>.</p>${PJ.key ? `<div class="pj-key">✔ Đáp án đúng: <b>${s.key[k]}</b></div>` : ''}${PJ.show ? `<div class="pj-st">${statsHTML(s, k, total())}</div>` : ''}</div><aside class="pj-hs" id="pjHs">${bangQuetHTML(s, k)}</aside></div>`,
       `<button class="btn ghost" id="pjUndo" title="Quay lại thao tác trước">↩ Quay lại</button><button class="btn ghost" id="pjPrev" ${k ? '' : 'disabled'}>◀</button><button class="btn" id="pjDiem">📊 Xem điểm câu</button><button class="btn" id="pjSt">📊 ${PJ.show ? 'Ẩn' : 'Hiện'} thống kê</button><button class="btn" id="pjK">👁 ${PJ.key ? 'Ẩn' : 'Hiện'} đáp án</button><button class="btn" id="pjA">📈 Phân tích</button><button class="btn" id="pjR">🏁 Điểm</button><button class="btn main" id="pjNext" ${k < s.key.length - 1 ? '' : 'disabled'}>Câu tiếp ▶</button>`);
     ov.classList.add('projector');
     const toi = (v, luu) => { if (luu) PJ.hist.push(k); s.cur = clamp(v, 0, s.key.length - 1); PJ.key = false; LIVE.push(s, 'cur'); PJ.lastLocal = Date.now(); draw(); };
@@ -669,7 +671,7 @@ function liveProjector(s) {
     $('#pjDiem').onclick = async () => { if (s.cloud) { try { const r = await LIVE.pull(s.id); if (r) s.ans = r.ans; } catch (_) {} } PJ.xem = true; xemDiemCau(s, k, { onClose: () => { if (PJ) PJ.xem = false; } }); };
     $('#pjSt').onclick = () => { PJ.show = !PJ.show; draw(); }; $('#pjK').onclick = () => { PJ.key = !PJ.key; draw(); };
     $('#pjA').onclick = () => analysisModal(s); $('#pjR').onclick = () => cardResults(s);
-    ov.querySelector('.x').onclick = () => { clearInterval(PJ.t); PJ = null; closeModal('proj'); };
+    ov.querySelector('.x').onclick = () => { clearInterval(PJ && PJ.t); PJ = null; closeModal('proj'); if (mo.veLai) mo.veLai(); };
   };
   draw();
   if (s.cloud) PJ.t = setInterval(async () => {
@@ -677,8 +679,12 @@ function liveProjector(s) {
     if (document.hidden) return; // màn chiếu đang ẩn: không đọc máy chủ, tiết kiệm lượt đọc
     try { const r = await LIVE.pull(s.id); if (!r) return; const curChanged = r.cur !== s.cur && Date.now() - (PJ.lastLocal || 0) > 3000, ansChanged = JSON.stringify(r.ans) !== JSON.stringify(s.ans);
       if (PJ.xem) { s.ans = r.ans; return; } // đang xem điểm: không vẽ lại
-      if (curChanged) { s.cur = r.cur; PJ.key = false; } if (ansChanged) s.ans = r.ans; if ((curChanged || ansChanged) && !document.querySelector('#ianal.show,#cres.show')) draw(); } catch (_) {}
-  }, 3000);
+      if (curChanged) { s.cur = r.cur; PJ.key = false; } if (ansChanged) s.ans = r.ans;
+      if (document.querySelector('#ianal.show,#cres.show')) return;
+      if (curChanged || (ansChanged && PJ.show)) draw(); // đổi câu: vẽ lại cả màn hình
+      else if (ansChanged && $('#pjHs')) $('#pjHs').innerHTML = bangQuetHTML(s, s.cur || 0); // chỉ đổi ô xanh/đỏ, không làm giật hình/mô phỏng
+    } catch (_) {}
+  }, 2000);
 }
 /* ---------- APP GIÁO VIÊN (PWA) – mở bằng ?app=gv ---------- */
 let BIP = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); BIP = e; const b = document.getElementById('gvInst'); if (b) b.hidden = false; });
