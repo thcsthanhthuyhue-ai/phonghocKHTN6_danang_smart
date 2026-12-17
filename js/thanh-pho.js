@@ -644,7 +644,8 @@ async function cLive(box, ctx) {
   if (ctx.SUP && (!CADM.sch || CADM.sch === 'ALL')) { const S = ctx.S || []; CADM.sch = ((S.find(x => /thanh thuy/.test(norm(x.name))) || S[0]) || {})._id || CADM.sch; } // quản trị tổng: bài chấm thẻ phải thuộc một trường
   const base = pubBase(), appUrl = base ? base.replace(/index\.html$/, '').replace(/\/?$/, '/') + 'index.html?app=gv' : '';
   box.innerHTML = `<div class="livehead"><div><p><b>App "Chấm thẻ" cho điện thoại giáo viên.</b> Mở link hoặc quét mã QR bằng điện thoại → <b>Cài đặt / Thêm vào Màn hình chính</b>. App đăng nhập bằng tài khoản giáo viên, quét thẻ A–B–C–D và gửi kết quả ngay lên máy chiếu (máy tính) này.</p>${appUrl ? `<input class="inp" readonly value="${esc(appUrl)}">` : '<p class="rv-no">Chưa có địa chỉ web – nhập ở thẻ 🔗 Phát đề hoặc 🛠 Kết nối.</p>'}</div>${appUrl ? `<div class="qrwrap sm">${QR.svg(appUrl, 150)}</div>` : ''}</div>
-    ${ctx.SUP ? `<div class="row"><b>🏫 Trường của bài chấm thẻ:</b> ${ctx.schSel('lvSch')}<small class="note">Bài tạo ở đây thuộc trường này; giáo viên trường này thấy bài trên điện thoại.</small></div>` : ''}<div id="lvCard"></div><fieldset class="fs"><legend>Các phiên chấm của trường</legend><div class="row"><button class="btn" id="lvR">↻ Tải lại</button></div><div id="lvList"><p class="note">⏳</p></div></fieldset>`;
+    ${ctx.SUP ? `<div class="row"><b>🏫 Trường của bài chấm thẻ:</b> ${ctx.schSel('lvSch')}<small class="note">Bài tạo ở đây thuộc trường này; giáo viên trường này thấy bài trên điện thoại.</small></div>` : ''}<fieldset class="fs"><legend>📄 Đề của giáo viên (Word / PDF) để chấm bằng thẻ</legend><p class="note">Soạn đề theo <b>mẫu 3 phần</b>: Phần I nhiều lựa chọn (A, B, C, D) · Phần II đúng sai (bối cảnh + 4 ý a, b, c, d) · Phần III trả lời ngắn (đáp án tối đa 4 kí tự: chữ số, dấu phẩy, dấu trừ). Tải đề lên → phần mềm tự định dạng lại, lưu lên máy chủ của trường và chọn sẵn đề ở mục <b>Tạo phiên mới</b> bên dưới. Đề này <b>chỉ dùng để chấm thẻ</b>, không mở cho học sinh làm trên máy.</p>
+      <div class="row"><button class="btn" id="lvTpl">⬇ Tải mẫu đề Word</button><label class="btn main">⬆ Tải đề lên (Word / PDF)<input type="file" id="lvFile" accept=".docx,.pdf" hidden></label></div><div class="fb" id="lvFb"></div></fieldset><div id="lvCard"></div><fieldset class="fs"><legend>Các phiên chấm của trường</legend><div class="row"><button class="btn" id="lvR">↻ Tải lại</button></div><div id="lvList"><p class="note">⏳</p></div></fieldset>`;
   // dùng lại giao diện in thẻ + tạo phiên (cards.js)
   const R = await cardRosterFor({ school: CITY.isSuper() ? CADM.sch : CITY.school() });
   if ($('#lvSch')) $('#lvSch').onchange = e => { CADM.sch = e.target.value; renderCityAdmin('live'); };
@@ -652,6 +653,30 @@ async function cLive(box, ctx) {
   const E = await CITY.exams(CITY.isSuper() ? (CADM.sch === 'ALL' ? null : CADM.sch) : CITY.school()).catch(() => []);
   $('#kTopic').insertAdjacentHTML('afterbegin', E.map(e => `<option value="EX_${e._id}">📚 ${esc(e.title)}</option>`).join(''));
   $('#kCur').closest('fieldset').hidden = true;
+  /* ---- tải đề Word / PDF của giáo viên ngay trong Lớp học tương tác ---- */
+  const chonDe = (e, bank) => { const id = installExam(e, bank); if (!$(`#kTopic option[value="${id}"]`)) $('#kTopic').insertAdjacentHTML('afterbegin', `<option value="${id}">📚 ${esc(e.title)}</option>`);
+    $('#kSrc').value = 'bank'; $('#kSrc').dispatchEvent(new Event('change')); $('#kTopic').value = id;
+    $('#kN').value = Math.min(40, bank.mc.length); $('#kNDS').value = Math.min(10, bank.tf.length); $('#kNTL').value = Math.min(10, bank.sa.filter(coTheSA).length); if (!$('#kTitle').value.trim()) $('#kTitle').value = e.title; };
+  $('#lvTpl').onclick = async () => download(await makeDocxTemplate(), 'Mau_de_cham_the_KHTN6.docx');
+  $('#lvFile').onchange = async ev => {
+    const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; const fb = (k, m) => feedback($('#lvFb'), k, m);
+    const sid = CITY.isSuper() ? (CADM.sch && CADM.sch !== 'ALL' ? CADM.sch : '') : CITY.school(); if (!sid) return fb('bad', '✘ Hãy chọn trường trước khi tải đề');
+    fb('', '⏳ Đang đọc và định dạng lại đề…');
+    try {
+      const res = await parseExamFile(f), ok = res.bank, nSA = ok.sa.filter(coTheSA).length, n = ok.mc.length + ok.tf.length + nSA;
+      if (!n) throw new Error('Không nhận được câu nào – hãy soạn theo mẫu (giữ các dòng PHẦN I, PHẦN II, PHẦN III; mỗi câu bắt đầu bằng "Câu 1.")');
+      let size = await shrinkBankImages(ok); if (size > 900000) size = await shrinkBankImages(ok, 640, 0.6);
+      if (size > 950000) throw new Error(`Đề quá lớn (${Math.round(size / 1024)} KB) do có nhiều hình – hãy giảm số hình hoặc dùng hình nhỏ hơn`);
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title = String(ok.title || f.name.replace(/\.(docx|pdf)$/i, '')).trim();
+      const meta = { title, school: sid, grade: '', classes: '', subject: SUBJECTS[0], date: new Date().toISOString().slice(0, 10), teacher: (CITY.PROF && CITY.PROF.name) || '', ownerUid: CITY.U.uid, minutes: SET.testMinutes, show: false, open: false, the: true,
+        en: { mode: 'none', value: 0 }, need: [ok.mc.length, ok.tf.length, nSA], nq: n, createdAt: new Date().toISOString() };
+      ok.title = title; await CITY.create('exambank', id, { school: sid, json: JSON.stringify(ok) }); await CITY.create('exams', id, meta); CITY.clear();
+      const e = Object.assign({ _id: id }, meta); E.unshift(e); chonDe(e, ok);
+      const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
+      fb('good', `✔ Đã tải đề <b>${esc(title)}</b>: Phần I ${ok.mc.length} câu · Phần II ${ok.tf.length} câu · Phần III ${nSA} câu${ok.sa.length > nSA ? ` (bỏ ${ok.sa.length - nSA} câu có đáp án không giơ thẻ được)` : ''}. Đề đã được chọn sẵn ở mục <b>Tạo phiên mới</b> – đặt tên bài, chọn lớp rồi bấm <b>➕ Tạo phiên mới</b>.` +
+        (res.problems.length ? `<br><span class="rv-no">✘ ${res.problems.length} câu chưa dùng được:</span><ul class="tight">${li(res.problems)}</ul>` : ''));
+    } catch (e) { fb('bad', '✘ ' + esc(CITY.loiDe(e))); }
+  };
   $('#kNew').onclick = async () => {
     try {
       const src = $('#kSrc').value, topic = $('#kTopic').value;
