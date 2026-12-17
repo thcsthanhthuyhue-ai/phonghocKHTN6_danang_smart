@@ -219,22 +219,22 @@ function lopChecklistBind(box, onChange) {
 const lopDaChon = box => $$('input[data-l]:checked', box).map(c => c.dataset.l);
 
 /* ---------- BẢNG MÃ HÀNG – CỘT (in ngay dưới mỗi thẻ) – dùng cho câu trả lời ngắn ---------- */
-function bangMaSVG() {
-  const T = (x, y, t, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" dominant-baseline="central" font-size="${o.f || 3}" font-weight="${o.w || 700}" fill="${o.c || '#a3155f'}" font-family="Arial,sans-serif">${t}</text>`;
+function bangMaSVG() { // in đen trắng: nền trắng, chữ và viền đen; ô tiêu đề, ô "," "–" nền đen chữ trắng
+  const T = (x, y, t, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" dominant-baseline="central" font-size="${o.f || 3}" font-weight="${o.w || 700}" fill="${o.c || '#000'}" font-family="Arial,sans-serif">${t}</text>`;
   const ky = [['0', '1', '2', '3'], ['4', '5', '6', '7'], ['8', '9', ',', '–']];
-  let g = `<rect x=".5" y=".5" width="99" height="45" rx="2.5" fill="#fff5f9" stroke="#e0a3c0" stroke-width=".4"/>`;
-  g += `<rect x="1.5" y="1.5" width="97" height="7.6" rx="2" fill="#d81b60"/>` + T(50, 3.9, 'BẢNG MÃ HÀNG – CỘT', { f: 3.6, c: '#fff' }) + T(50, 7.1, 'Mỗi kí tự = 2 lượt giơ thẻ: lượt 1 chọn HÀNG, lượt 2 chọn CỘT', { f: 2.1, w: 400, c: '#fff' });
+  let g = `<rect x=".5" y=".5" width="99" height="45" rx="2.5" fill="#fff" stroke="#000" stroke-width=".4"/>`;
+  g += `<rect x="1.5" y="1.5" width="97" height="7.6" rx="2" fill="#000"/>` + T(50, 3.9, 'BẢNG MÃ HÀNG – CỘT', { f: 3.6, c: '#fff' }) + T(50, 7.1, 'Mỗi kí tự = 2 lượt giơ thẻ: lượt 1 chọn HÀNG, lượt 2 chọn CỘT', { f: 2.1, w: 400, c: '#fff' });
   const x0 = 13.5, cw = 11.8, y0 = 13.4, rh = 7.2, yg = y0 + 1.8 + rh * 1.5;
-  g += T(x0 + cw * 2, 10.6, 'CỘT (lượt 2)', { f: 2.3 }) + `<text x="3.6" y="${yg}" transform="rotate(-90 3.6 ${yg})" text-anchor="middle" dominant-baseline="central" font-size="2.3" font-weight="700" fill="#a3155f" font-family="Arial,sans-serif">HÀNG (lượt 1)</text>`;
-  'ABCD'.split('').forEach((c, j) => { g += `<rect x="${x0 + j * cw + .4}" y="${y0 - 1.6}" width="${cw - .8}" height="3" rx=".8" fill="#f06292"/>` + T(x0 + j * cw + cw / 2, y0 - .1, c, { f: 2.4, c: '#fff' }); });
+  g += T(x0 + cw * 2, 10.6, 'CỘT (lượt 2)', { f: 2.3 }) + `<text x="3.6" y="${yg}" transform="rotate(-90 3.6 ${yg})" text-anchor="middle" dominant-baseline="central" font-size="2.3" font-weight="700" fill="#000" font-family="Arial,sans-serif">HÀNG (lượt 1)</text>`;
+  'ABCD'.split('').forEach((c, j) => { g += `<rect x="${x0 + j * cw + .4}" y="${y0 - 1.6}" width="${cw - .8}" height="3" rx=".8" fill="#000"/>` + T(x0 + j * cw + cw / 2, y0 - .1, c, { f: 2.4, c: '#fff' }); });
   ky.forEach((row, i) => { const y = y0 + 1.8 + i * rh;
-    g += `<rect x="${x0 - 6.6}" y="${y + .3}" width="5.6" height="${rh - .6}" rx=".8" fill="#f06292"/>` + T(x0 - 3.8, y + rh / 2, 'ABC'[i], { f: 2.8, c: '#fff' });
+    g += `<rect x="${x0 - 6.6}" y="${y + .3}" width="5.6" height="${rh - .6}" rx=".8" fill="#000"/>` + T(x0 - 3.8, y + rh / 2, 'ABC'[i], { f: 2.8, c: '#fff' });
     row.forEach((ch, j) => { const dark = ch === ',' || ch === '–', x = x0 + j * cw;
-      g += `<rect x="${x + .4}" y="${y + .3}" width="${cw - .8}" height="${rh - .6}" rx="1" fill="${dark ? '#d81b60' : '#fff'}" stroke="#f3a6c8" stroke-width=".35"/>` + T(x + cw / 2, y + rh / 2 - .9, ch, { f: 4.2, w: 800, c: dark ? '#fff' : '#a3155f' }) + T(x + cw / 2, y + rh - 1.3, 'ABC'[i] + 'ABCD'[j], { f: 1.7, c: dark ? '#fff' : '#e75a96' });
+      g += `<rect x="${x + .4}" y="${y + .3}" width="${cw - .8}" height="${rh - .6}" rx="1" fill="${dark ? '#000' : '#fff'}" stroke="#000" stroke-width=".35"/>` + T(x + cw / 2, y + rh / 2 - .9, ch, { f: 4.2, w: 800, c: dark ? '#fff' : '#000' }) + T(x + cw / 2, y + rh - 1.3, 'ABC'[i] + 'ABCD'[j], { f: 1.7, c: dark ? '#fff' : '#000' });
     }); });
   const ex = [['–', 'CD'], ['1', 'AB'], [',', 'CC'], ['5', 'BB']], ex0 = 62;
-  g += `<rect x="${ex0}" y="10.6" width="36.4" height="33.6" rx="2" fill="#fff" stroke="#f3a6c8" stroke-width=".4"/>` + T(ex0 + 18.2, 13.4, 'VÍ DỤ', { f: 2.6 }) + T(ex0 + 18.2, 16.6, 'Đáp án –1,5', { f: 2.9 });
-  ex.forEach(([c, m], i) => { const y = 20.6 + i * 4.9; g += `<rect x="${ex0 + 3}" y="${y - 1.9}" width="9" height="3.8" rx=".8" fill="#fde4ef"/>` + T(ex0 + 7.5, y, c, { f: 3 }) + T(ex0 + 17, y, '→', { f: 2.6, c: '#e75a96' }) + `<rect x="${ex0 + 21}" y="${y - 1.9}" width="12" height="3.8" rx=".8" fill="#d81b60"/>` + T(ex0 + 27, y, m, { f: 2.6, c: '#fff' }); });
+  g += `<rect x="${ex0}" y="10.6" width="36.4" height="33.6" rx="2" fill="#fff" stroke="#000" stroke-width=".4"/>` + T(ex0 + 18.2, 13.4, 'VÍ DỤ', { f: 2.6 }) + T(ex0 + 18.2, 16.6, 'Đáp án –1,5', { f: 2.9 });
+  ex.forEach(([c, m], i) => { const y = 20.6 + i * 4.9; g += `<rect x="${ex0 + 3}" y="${y - 1.9}" width="9" height="3.8" rx=".8" fill="#fff" stroke="#000" stroke-width=".3"/>` + T(ex0 + 7.5, y, c, { f: 3 }) + T(ex0 + 17, y, '→', { f: 2.6, c: '#000' }) + `<rect x="${ex0 + 21}" y="${y - 1.9}" width="12" height="3.8" rx=".8" fill="#000"/>` + T(ex0 + 27, y, m, { f: 2.6, c: '#fff' }); });
   g += T(ex0 + 18.2, 41.4, '8 lượt giơ thẻ ghép thành 1 chuỗi', { f: 1.9, w: 400 });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 46" class="pbangma">${g}</svg>`;
 }
