@@ -686,6 +686,8 @@ function xemDiemCauChon(s, qi) {
    THẺ TƯƠNG TÁC THEO LỚP: thẻ trống số 1 → 50 dùng chung cho mọi lớp.
    Mỗi lớp có danh sách riêng (STT, Họ và tên, SBD, Lớp, Trường); học sinh STT n giữ thẻ số n.
    Danh sách lớp lưu trên máy này (LS_LOPTHE) và được CHỐT vào phiên khi tạo phiên chấm.
+   Chế độ thành phố (Firebase): danh sách lớp còn được lưu lên máy chủ (bộ sưu tập "lopthe", theo mã trường)
+   → tạo lớp trên máy tính thì điện thoại của giáo viên cùng trường cũng thấy, và ngược lại.
    ===================================================================== */
 let THE_MODE = null; // null: đang ở màn hình chọn · 'lop': theo lớp · 'nhieu': nhiều lớp
 const LS_LOPTHE = 'PDLA_KHTN6_lopThe', THE_SO = 50;
@@ -693,8 +695,27 @@ const lopThe = {
   all: () => store.get(LS_LOPTHE, []).sort((a, b) => String(a.truong).localeCompare(b.truong, 'vi') || String(a.lop).localeCompare(b.lop, 'vi', { numeric: true })),
   id: (t, l) => norm(t || '') + '|' + norm(l || ''),
   get: id => lopThe.all().find(x => x.id === id) || null,
-  put(o) { o.id = lopThe.id(o.truong, o.lop); o.upd = new Date().toISOString(); const L = store.get(LS_LOPTHE, []).filter(x => x.id !== o.id); L.push(o); store.set(LS_LOPTHE, L); return o; },
-  del(id) { store.set(LS_LOPTHE, store.get(LS_LOPTHE, []).filter(x => x.id !== id)); }
+  put(o) { o.id = lopThe.id(o.truong, o.lop); o.upd = new Date().toISOString(); const sid = lopThe.sid(); if (sid) o._sid = sid; const L = store.get(LS_LOPTHE, []).filter(x => x.id !== o.id); L.push(o); store.set(LS_LOPTHE, L); lopThe.up(o); return o; },
+  del(id) { const o = lopThe.get(id); store.set(LS_LOPTHE, store.get(LS_LOPTHE, []).filter(x => x.id !== id)); const sid = (o && o._sid) || lopThe.sid(); if (sid) CITY.token().then(t => CITY.del('lopthe/' + lopThe.docId(sid, id), t)).catch(() => {}); },
+  /* ---------- đồng bộ máy chủ (chỉ khi đã đăng nhập tài khoản giáo viên ở chế độ thành phố) ---------- */
+  sid() { try { if (typeof CITY === 'undefined' || !CITY.on() || !(CITY.U || CITY.load())) return ''; if (CITY.isSuper()) return typeof CADM !== 'undefined' && CADM.sch && CADM.sch !== 'ALL' ? CADM.sch : ''; return CITY.school() || ''; } catch (_) { return ''; } },
+  docId(sid, id) { let h = 5381; for (const c of String(id)) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return (sid + '__' + String(id).replace(/[^a-z0-9]+/g, '-').slice(0, 60) + '_' + h.toString(36)).replace(/[^\w-]/g, '_'); },
+  async up(o) { const sid = o._sid || lopThe.sid(); if (!sid) return false;
+    try { await CITY.set('lopthe/' + lopThe.docId(sid, o.id), { school: sid, id: o.id, truong: o.truong || '', lop: o.lop, hs: JSON.stringify(o.hs || []), upd: o.upd, owner: (CITY.U && CITY.U.uid) || '' }, await CITY.token()); return true; }
+    catch (e) { toast('⚠️ Danh sách lớp ' + o.lop + ' mới lưu trên máy này, chưa gửi lên máy chủ: ' + CITY.loiDe(e)); return false; } },
+  /* tải danh sách lớp của trường từ máy chủ, gộp với máy này (bản cập nhật sau thắng); trả về true nếu có thay đổi */
+  async sync() { const sid = lopThe.sid(); if (!sid) return false;
+    const D = await CITY.query('lopthe', [['school', '==', sid]], await CITY.token());
+    const R = new Map(); D.forEach(d => { try { R.set(d.id, { id: d.id, truong: d.truong || '', lop: d.lop, hs: JSON.parse(d.hs || '[]'), upd: d.upd || '', _sid: sid }); } catch (_) {} });
+    const L = store.get(LS_LOPTHE, []), out = [], gui = []; let doi = false;
+    L.forEach(o => { const r = R.get(o.id);
+      if (r) { if (String(o.upd || '') > String(r.upd || '')) { out.push(o); gui.push(o); } else { if (JSON.stringify(r) !== JSON.stringify(o)) doi = true; out.push(r); } R.delete(o.id); }
+      else if (o._sid === sid) doi = true;                 // đã bị xoá trên máy khác → xoá ở máy này
+      else if (!o._sid) { o._sid = sid; out.push(o); gui.push(o); } // lớp tạo trước khi có đồng bộ → gửi lên
+      else out.push(o); });                                // lớp của trường khác (quản trị tổng) → giữ nguyên
+    R.forEach(r => { out.push(r); doi = true; });
+    store.set(LS_LOPTHE, out); for (const o of gui) await lopThe.up(o);
+    return doi || gui.length > 0; }
 };
 const truongMacDinh = () => { try { if (typeof CITY !== 'undefined' && CITY.on() && !CITY.isSuper()) return CITY.schoolName(CITY.school()); } catch (_) {} const R = rosterAll(); return (R.find(r => r.truong) || {}).truong || ''; };
 const lopTheOpts = () => { const L = lopThe.all(); return L.length ? L.map(o => `<option value="${esc(o.id)}">${esc(o.lop)}${o.truong ? ' – ' + esc(o.truong) : ''} (${o.hs.length} HS)</option>`).join('') : '<option value="">– chưa có lớp nào: tải danh sách ở mục ① –</option>'; };
@@ -735,13 +756,15 @@ function kiemDSLop(hs) {
 }
 function theLopBind() {
   const fb = (k, m) => feedback($('#tlFb'), k, m), ve = () => { $('#tlDs').innerHTML = lopTheBang(); if ($('#kLT')) $('#kLT').innerHTML = lopTheOpts(); bindDs(); };
-  const luu = (o, nguon) => { const c = lopThe.get(lopThe.id(o.truong, o.lop)); lopThe.put(o); fb('good', `✔ ${c ? 'Đã cập nhật' : 'Đã lưu'} danh sách lớp <b>${esc(o.lop)}</b>${o.truong ? ' – ' + esc(o.truong) : ''}: ${o.hs.length} học sinh (${nguon}). Thẻ cần dùng: số 1 → ${Math.max(...o.hs.map(x => x.stt))}.${Math.max(...o.hs.map(x => x.stt)) > THE_SO ? ` ⚠️ Lớp có STT lớn hơn ${THE_SO} – nhớ in thêm thẻ.` : ''}`); $('#tlForm').innerHTML = ''; ve(); };
+  const luu = (o, nguon) => { const c = lopThe.get(lopThe.id(o.truong, o.lop)); lopThe.put(o); fb('good', `✔ ${c ? 'Đã cập nhật' : 'Đã lưu'} danh sách lớp <b>${esc(o.lop)}</b>${o.truong ? ' – ' + esc(o.truong) : ''}: ${o.hs.length} học sinh (${nguon})${lopThe.sid() ? ' ☁️ – đã gửi lên máy chủ, điện thoại cùng trường sẽ thấy lớp này' : ''}. Thẻ cần dùng: số 1 → ${Math.max(...o.hs.map(x => x.stt))}.${Math.max(...o.hs.map(x => x.stt)) > THE_SO ? ` ⚠️ Lớp có STT lớn hơn ${THE_SO} – nhớ in thêm thẻ.` : ''}`); $('#tlForm').innerHTML = ''; ve(); };
   const bindDs = () => {
     $$('#tlDs [data-lv]').forEach(b => b.onclick = () => { const o = lopThe.get(b.dataset.lv); modal('tlXem', `👥 Lớp ${esc(o.lop)}${o.truong ? ' – ' + esc(o.truong) : ''} (${o.hs.length} HS)`, `<div class="adm-wrap"><table class="adm-table"><thead><tr><th>STT = Số thẻ</th><th>Họ và tên</th><th>SBD</th><th>Lớp</th><th>Trường</th></tr></thead><tbody>${o.hs.map(x => `<tr><td><b>${x.stt}</b></td><td class="l">${esc(x.name)}</td><td>${esc(x.sbd)}</td><td>${esc(o.lop)}</td><td>${esc(o.truong)}</td></tr>`).join('')}</tbody></table></div>`, `<button class="btn main" onclick="closeModal('tlXem')">Đóng</button>`); });
     $$('#tlDs [data-lx]').forEach(b => b.onclick = () => { const o = lopThe.get(b.dataset.lx); download(buildXlsx({ name: 'DanhSachLop', title: 'DANH SÁCH LỚP ' + o.lop + (o.truong ? ' – ' + o.truong : ''), head: ['STT', 'Họ và tên', 'SBD', 'Lớp', 'Trường'], widths: [6, 28, 10, 8, 26], rows: o.hs.map(x => [x.stt, x.name, x.sbd, o.lop, o.truong]) }), `DanhSach_${o.lop.replace(/[^\wÀ-ỹ]+/g, '_')}.xlsx`); });
-    $$('#tlDs [data-ld]').forEach(b => b.onclick = async () => { const o = lopThe.get(b.dataset.ld); if (await confirmBox('Xoá danh sách lớp?', `Xoá danh sách lớp <b>${esc(o.lop)}</b> trên máy này (kết quả đã chấm vẫn còn).`, 'Xoá')) { lopThe.del(o.id); ve(); } });
+    $$('#tlDs [data-ld]').forEach(b => b.onclick = async () => { const o = lopThe.get(b.dataset.ld); if (await confirmBox('Xoá danh sách lớp?', `Xoá danh sách lớp <b>${esc(o.lop)}</b>${lopThe.sid() ? ' trên máy này và trên máy chủ của trường' : ' trên máy này'} (kết quả đã chấm vẫn còn).`, 'Xoá')) { lopThe.del(o.id); ve(); } });
   };
   bindDs();
+  if (lopThe.sid()) { $('#tlFb').innerHTML = '<span class="note">☁️ Đang tải danh sách lớp của trường từ máy chủ…</span>';
+    lopThe.sync().then(d => { $('#tlFb').innerHTML = ''; if (d) ve(); }).catch(e => fb('bad', '⚠️ Chưa tải được danh sách lớp từ máy chủ: ' + esc(CITY.loiDe(e)) + ' – đang dùng danh sách trên máy này.')); }
   $('#tlTpl').onclick = () => download(buildXlsx({ name: 'DanhSachLop', title: 'DANH SÁCH LỚP (thẻ tương tác: STT = số thẻ)', head: ['STT', 'Họ và tên', 'SBD', 'Lớp', 'Trường'], widths: [6, 28, 8, 8, 26], rows: [[1, 'Nguyễn Văn An', 1, '6/1', truongMacDinh() || 'THCS Thanh Thủy'], [2, 'Trần Thị Bình', 2, '6/1', truongMacDinh() || 'THCS Thanh Thủy'], [3, 'Lê Văn Cường', 3, '6/1', truongMacDinh() || 'THCS Thanh Thủy']] }), 'Mau_DanhSach_Lop_TheTuongTac.xlsx');
   const dsTruong = () => [...new Set([truongMacDinh(), ...lopThe.all().map(o => o.truong), ...rosterAll().map(r => r.truong)].filter(Boolean))];
   $('#tlUp').onclick = () => {
