@@ -578,13 +578,31 @@ let CARD_R = null; // danh sách học sinh dùng cho thẻ (chế độ thành 
 async function cardRosterFor(s) { if (CITY.on() && s && s.school) { CARD_R = await CITY.roster(s.school).catch(() => []); } else CARD_R = null; return CARD_R; }
 const LIVE = {
   toDoc(s) { return { school: s.school, owner: s.owner || '', title: s.title, key: s.key, lop: s.lop, topic: s.topic || '', qs: JSON.stringify(s.qs || null), cau: JSON.stringify(s.cau || null), hs: JSON.stringify(s.hs || null), kieu: s.kieu || '', cur: s.cur || 0, ans: JSON.stringify(s.ans), created: s.created, upd: Date.now() }; },
-  fromDoc(d) { return { id: d._id, cloud: true, school: d.school, owner: d.owner, title: d.title, key: d.key, lop: d.lop, topic: d.topic, qs: JSON.parse(d.qs || 'null'), cau: JSON.parse(d.cau || 'null'), hs: JSON.parse(d.hs || 'null'), kieu: d.kieu || '', cur: d.cur || 0, ans: JSON.parse(d.ans || '[]'), created: d.created, upd: d.upd }; },
-  async create(s) { s.cloud = true; s.school = CITY.isSuper() ? (CADM.sch && CADM.sch !== 'ALL' ? CADM.sch : '') : CITY.school(); s.owner = CITY.U.uid; s.cur = 0; if (!s.school) throw new Error('Quản trị tổng: hãy chọn một trường trước.'); await CITY.create('live', s.id, LIVE.toDoc(s)); return s; },
+  fromDoc(d) { return { id: d._id, cloud: true, school: d.school, owner: d.owner, title: d.title, key: d.key, lop: d.lop, topic: d.topic, qs: JSON.parse(d.qs || 'null'), cau: JSON.parse(d.cau || 'null'), hs: JSON.parse(d.hs || 'null'), kieu: d.kieu || '', cur: d.cur || 0, ans: JSON.parse(d.ans || '[]'), _base: d.ans || '[]', created: d.created, upd: d.upd }; },
+  async create(s) { s.cloud = true; s.school = CITY.isSuper() ? (CADM.sch && CADM.sch !== 'ALL' ? CADM.sch : '') : CITY.school(); s.owner = CITY.U.uid; s.cur = 0; s._base = JSON.stringify(s.ans); if (!s.school) throw new Error('Quản trị tổng: hãy chọn một trường trước.'); await CITY.create('live', s.id, LIVE.toDoc(s)); return s; },
   async pull(id) { const d = await CITY.get('live/' + id, await CITY.token()); return d ? LIVE.fromDoc(d) : null; },
   async list() { const SUP = CITY.isSuper(), sid = SUP ? (CADM.sch && CADM.sch !== 'ALL' ? CADM.sch : null) : CITY.school(); // quản trị tổng chưa chọn trường (vd. trên app điện thoại) → xem phiên của mọi trường
     if (!sid && !SUP) return []; return (sid ? await CITY.query('live', [['school', '==', sid]], await CITY.token()) : await CITY.list('live', await CITY.token())).filter(Boolean).map(LIVE.fromDoc).sort((a, b) => String(b.created).localeCompare(a.created)); },
   _t: {}, push(s, what) { // gửi lên (gom nhiều lần trong 0,7 giây)
-    if (!s.cloud) return; clearTimeout(LIVE._t[what]); LIVE._t[what] = setTimeout(async () => { const o = what === 'cur' ? { cur: s.cur, upd: Date.now() } : { ans: JSON.stringify(s.ans), upd: Date.now() }; try { await CITY.patch('live/' + s.id, o, await CITY.token()); } catch (e) { toast('⚠️ Chưa đồng bộ được: ' + e.message); } }, what === 'cur' ? 150 : 700);
+    if (!s.cloud) return; clearTimeout(LIVE._t[what]); LIVE._t[what] = setTimeout(async () => { try { if (what === 'cur') await CITY.patch('live/' + s.id, { cur: s.cur, upd: Date.now() }, await CITY.token()); else await LIVE.ghiAns(s); } catch (e) { toast('⚠️ Chưa đồng bộ được: ' + e.message); } }, what === 'cur' ? 150 : 700);
+  },
+  /* NHIỀU ĐIỆN THOẠI QUÉT CÙNG MỘT BÀI: mỗi máy chỉ gửi phần mình thay đổi (so với bản máy chủ lần trước – s._base),
+     gộp vào bản mới nhất trên máy chủ; ghi có điều kiện (updateTime) nên hai máy ghi cùng lúc không đè mất dữ liệu của nhau. */
+  gop(remote, base, loc) { return loc.map((_, k) => { const r = Object.assign({}, remote[k] || {}), b = base[k] || {}, l = loc[k] || {};
+    new Set([...Object.keys(b), ...Object.keys(l)]).forEach(id => { if (l[id] !== b[id]) { if (l[id] === undefined) delete r[id]; else r[id] = l[id]; } }); return r; }); },
+  nhan(s, remoteJson) { // nhận phần các máy khác đã quét, giữ nguyên phần máy này chưa gửi
+    const snap = JSON.parse(JSON.stringify(s.ans)), out = LIVE.gop(JSON.parse(remoteJson || '[]'), JSON.parse(s._base || '[]'), snap);
+    const doi = JSON.stringify(out) !== JSON.stringify(s.ans); out.forEach((v, k) => s.ans[k] = v); s._base = remoteJson || '[]'; return doi; },
+  async ghiAns(s) {
+    const tok = await CITY.token(), url = `${CITY.base()}/live/${s.id}`;
+    for (let lan = 0; lan < 5; lan++) {
+      const raw = await CITY.req(url, {}, tok), d = CITY.doc(raw) || {}, snap = JSON.parse(JSON.stringify(s.ans));
+      const out = LIVE.gop(JSON.parse(d.ans || '[]'), JSON.parse(s._base || '[]'), snap), js = JSON.stringify(out);
+      try { await CITY.req(`${url}?updateMask.fieldPaths=ans&updateMask.fieldPaths=upd&currentDocument.updateTime=${encodeURIComponent(raw.updateTime)}`, { method: 'PATCH', body: JSON.stringify({ fields: CITY.fields({ ans: js, upd: Date.now() }) }) }, tok); }
+      catch (e) { if (e.code === 400 || e.code === 409 || /FAILED_PRECONDITION|ABORTED/.test(e.status || '')) { await new Promise(r => setTimeout(r, 150 + Math.random() * 350)); continue; } throw e; }
+      const moi = LIVE.gop(out, snap, JSON.parse(JSON.stringify(s.ans))); moi.forEach((v, k) => s.ans[k] = v); s._base = js; return; // giữ cả các lượt vừa quét trong lúc đang gửi
+    }
+    throw new Error('nhiều điện thoại đang ghi cùng lúc – lượt quét sẽ được gửi lại ở lần quét sau');
   }
 };
 /* ---------- THỐNG KÊ ---------- */
@@ -645,10 +663,11 @@ async function cLive(box, ctx) {
   async function drawList() {
     let L = []; try { L = await LIVE.list(); } catch (e) { $('#lvList').innerHTML = `<p class="rv-no">✘ ${esc(e.message)}</p>`; return; }
     $('#lvList').innerHTML = L.length ? L.map(s => `<div class="gvses"><div class="gvinfo"><b>${esc(s.title)}</b><small>Lớp: ${esc(lopTen(s.lop))} · ${soCau(s)} câu · đã quét ${s.ans.filter(a => Object.keys(a).length).length}/${s.key.length} lượt · ${fmtStamp(s.created)}</small></div>
-      <div class="row gvbtn"><button class="btn warm" data-q="${s.id}">📷 Quét</button>${s.qs ? `<button class="btn main sm" data-p="${s.id}">🖥 Trình chiếu</button>` : `<button class="btn main sm" data-p="${s.id}">📊 Theo dõi</button>`}<button class="btn sm" data-a="${s.id}">📈</button><button class="btn sm" data-r="${s.id}">🏁 Điểm</button><button class="btn ghost sm" data-d="${s.id}">🗑</button></div></div>`).join('') : '<p class="note">Chưa có phiên nào.</p>';
+      <div class="row gvbtn"><button class="btn warm" data-q="${s.id}">📷 Quét</button><button class="btn sm" data-m="${s.id}" title="Điện thoại quét mã này để vào thẳng bài">📱 Mã QR</button>${s.qs ? `<button class="btn main sm" data-p="${s.id}">🖥 Trình chiếu</button>` : `<button class="btn main sm" data-p="${s.id}">📊 Theo dõi</button>`}<button class="btn sm" data-a="${s.id}">📈</button><button class="btn sm" data-r="${s.id}">🏁 Điểm</button><button class="btn ghost sm" data-d="${s.id}">🗑</button></div></div>`).join('') : '<p class="note">Chưa có phiên nào.</p>';
     const get = async id => { const s = await LIVE.pull(id); await cardRosterFor(s); if (s.topic && /^EX_/.test(s.topic) && !BANKS[s.topic]) { const e = E.find(x => 'EX_' + x._id === s.topic); if (e) installExam(e, await CITY.examBank(e._id)); } return s; };
     $$('#lvList [data-p]').forEach(b => b.onclick = async () => { const s = await get(b.dataset.p); liveProjector(s, {}); }); // mở đè lên Quản trị – ✕ chỉ đóng màn chiếu
     $$('#lvList [data-q]').forEach(b => b.onclick = async () => { const s = await get(b.dataset.q); openScanner(s, {}); });
+    $$('#lvList [data-m]').forEach(b => b.onclick = () => { const s = L.find(x => x.id === b.dataset.m); if (!appUrl) return toast('Chưa có địa chỉ web – nhập ở thẻ 🔗 Phát đề'); showQR(appUrl + '&bai=' + encodeURIComponent(s.id), '📱 Mã QR của bài: ' + esc(s.title), 'Mở camera điện thoại (hoặc app Chấm thẻ) quét mã này → đăng nhập tài khoản giáo viên (lần đầu) → điện thoại vào thẳng bài <b>' + esc(s.title) + '</b> và bắt đầu quét thẻ. <b>Nhiều điện thoại</b> có thể quét cùng một mã để chia nhau quét cả lớp – kết quả được gộp chung trên máy tính.'); });
     $$('#lvList [data-a]').forEach(b => b.onclick = async () => analysisModal(await get(b.dataset.a)));
     $$('#lvList [data-r]').forEach(b => b.onclick = async () => cardResults(await get(b.dataset.r)));
     $$('#lvList [data-d]').forEach(b => b.onclick = async () => { if (!await confirmBox('Xoá phiên?', 'Dữ liệu quét của phiên sẽ mất (kết quả đã lưu vẫn còn).', 'Xoá')) return; try { await CITY.del('live/' + b.dataset.d); drawList(); } catch (e) { toast('✘ ' + e.message); } });
@@ -719,6 +738,8 @@ async function teacherApp() {
   $('#gvList').innerHTML = L.length ? L.map(s => `<div class="gvses" data-ten="${esc(norm(s.title))}"><div><b>📌 ${esc(s.title)}</b><small>${CITY.isSuper() ? '🏫 ' + esc(CITY.schoolName(s.school)) + ' · ' : ''}${soCau(s)} câu · ${s.lop === 'ALL' ? 'tất cả lớp' : /^[KM]:/.test(s.lop) ? esc(lopTen(s.lop)) : 'lớp ' + esc(s.lop)} · ${fmtStamp(s.created)}</small></div><div class="row"><button class="btn warm" data-s="${s.id}">📷 Quét</button><button class="btn sm" data-a="${s.id}">📈</button><button class="btn sm" data-r="${s.id}">🏁</button></div></div>`).join('') : '<p class="note">Chưa có phiên nào. Bấm "Tạo phiên" (hoặc tạo trên máy tính ở 🔐 Quản trị → 🪪 Lớp học tương tác).</p>';
   $('#gvTim').oninput = () => { const q = norm($('#gvTim').value.trim()); $$('#gvList .gvses').forEach(d => d.hidden = !!q && !d.dataset.ten.includes(q)); };
   const get = async id => { const s = await LIVE.pull(id); await cardRosterFor(s); return s; };
+  const bai = new URLSearchParams(location.search).get('bai'); // mở từ mã QR của bài trên máy tính
+  if (bai) { history.replaceState(null, '', location.pathname + '?app=gv'); const s = await get(bai).catch(() => null); if (!s) toast('Không tìm thấy bài này trên máy chủ (có thể đã bị xoá)'); else { toast('📌 Bài: ' + s.title); openScanner(s); } }
   $$('#gvList [data-s]').forEach(b => b.onclick = async () => { const s = await get(b.dataset.s); if (!s) return toast('Không tìm thấy bài này trên máy chủ'); if (await confirmBox('Quét bài này?', `Điện thoại sẽ quét bài <b>📌 ${esc(s.title)}</b>. Hãy chắc chắn máy tính đang trình chiếu đúng bài có tên này.`, '📷 Quét')) openScanner(s); });
   $$('#gvList [data-a]').forEach(b => b.onclick = async () => analysisModal(await get(b.dataset.a)));
   $$('#gvList [data-r]').forEach(b => b.onclick = async () => cardResults(await get(b.dataset.r)));

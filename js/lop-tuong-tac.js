@@ -553,7 +553,7 @@ async function openScanner(s, mo = {}) {
   $('#scDiem').onclick = () => { const qi = buocPhien(s)[SCAN.k].qi; if (!cauXong(s, qi)) return toast(nhacChuaXong(nhomCau(s)[qi])); SCAN.dung = true; xemDiemCau(s, SCAN.k, { view, onClose: () => { if (SCAN) { SCAN.dung = false; SCAN.hist = {}; } } }); };
   $('#scPrev').onclick = () => { if (SCAN.k > 0) setK(SCAN.k - 1); };
   $('#scNext').onclick = () => { if (SCAN.k < N - 1) { setK(SCAN.k + 1); ping(); } else toast('Đã là câu cuối – bấm 🏁 Chấm điểm'); };
-  if (s.cloud) SCAN.poll = setInterval(async () => { if (!SCAN || Date.now() - SCAN.lastLocal < 3000) return; try { const r = await LIVE.pull(s.id); if (r && SCAN && r.cur !== SCAN.k) { SCAN.k = s.cur = r.cur; SCAN.hist = {}; SCAN.cho = true; drawList(); ping(); } } catch (_) {} }, 2000);
+  if (s.cloud) SCAN.poll = setInterval(async () => { if (!SCAN || Date.now() - SCAN.lastLocal < 3000) return; try { const r = await LIVE.pull(s.id); if (!r || !SCAN) return; const nhan = LIVE.nhan(s, r._base); if (r.cur !== SCAN.k) { SCAN.k = s.cur = r.cur; SCAN.hist = {}; SCAN.cho = true; drawList(); ping(); } else if (nhan) drawList(); } catch (_) {} }, 2000); // nhận cả lượt quét của điện thoại khác
   $('#scEnd').onclick = () => { const veLai = SCAN.veLai; close(true); cardResults(s, { from: 'scan', veLai }); };
   drawList();
   try {
