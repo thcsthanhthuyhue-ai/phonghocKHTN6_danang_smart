@@ -641,11 +641,13 @@ function analysisModal(s) {
 }
 /* ---------- THẺ "LỚP HỌC TƯƠNG TÁC" trong quản trị thành phố ---------- */
 async function cLive(box, ctx) {
+  if (ctx.SUP && (!CADM.sch || CADM.sch === 'ALL')) { const S = ctx.S || []; CADM.sch = ((S.find(x => /thanh thuy/.test(norm(x.name))) || S[0]) || {})._id || CADM.sch; } // quản trị tổng: bài chấm thẻ phải thuộc một trường
   const base = pubBase(), appUrl = base ? base.replace(/index\.html$/, '').replace(/\/?$/, '/') + 'index.html?app=gv' : '';
   box.innerHTML = `<div class="livehead"><div><p><b>App "Chấm thẻ" cho điện thoại giáo viên.</b> Mở link hoặc quét mã QR bằng điện thoại → <b>Cài đặt / Thêm vào Màn hình chính</b>. App đăng nhập bằng tài khoản giáo viên, quét thẻ A–B–C–D và gửi kết quả ngay lên máy chiếu (máy tính) này.</p>${appUrl ? `<input class="inp" readonly value="${esc(appUrl)}">` : '<p class="rv-no">Chưa có địa chỉ web – nhập ở thẻ 🔗 Phát đề hoặc 🛠 Kết nối.</p>'}</div>${appUrl ? `<div class="qrwrap sm">${QR.svg(appUrl, 150)}</div>` : ''}</div>
-    <div id="lvCard"></div><fieldset class="fs"><legend>Các phiên chấm của trường</legend><div class="row"><button class="btn" id="lvR">↻ Tải lại</button></div><div id="lvList"><p class="note">⏳</p></div></fieldset>`;
+    ${ctx.SUP ? `<div class="row"><b>🏫 Trường của bài chấm thẻ:</b> ${ctx.schSel('lvSch')}<small class="note">Bài tạo ở đây thuộc trường này; giáo viên trường này thấy bài trên điện thoại.</small></div>` : ''}<div id="lvCard"></div><fieldset class="fs"><legend>Các phiên chấm của trường</legend><div class="row"><button class="btn" id="lvR">↻ Tải lại</button></div><div id="lvList"><p class="note">⏳</p></div></fieldset>`;
   // dùng lại giao diện in thẻ + tạo phiên (cards.js)
   const R = await cardRosterFor({ school: CITY.isSuper() ? CADM.sch : CITY.school() });
+  if ($('#lvSch')) $('#lvSch').onchange = e => { CADM.sch = e.target.value; renderCityAdmin('live'); };
   $('#lvCard').innerHTML = cardAdminHTML(); cardAdminBind();
   const E = await CITY.exams(CITY.isSuper() ? (CADM.sch === 'ALL' ? null : CADM.sch) : CITY.school()).catch(() => []);
   $('#kTopic').insertAdjacentHTML('afterbegin', E.map(e => `<option value="EX_${e._id}">📚 ${esc(e.title)}</option>`).join(''));
