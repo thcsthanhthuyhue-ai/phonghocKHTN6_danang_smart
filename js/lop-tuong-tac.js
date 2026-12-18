@@ -312,37 +312,58 @@ function bangQuetHTML(s, k) {
 }
 const MAU_O = { 4: ['#1565c0', 'Xanh dương'], 3: ['#2e9d3a', 'Xanh lá'], 2: ['#ef7d00', 'Cam'], 1: ['#e754a0', 'Hồng'], 0: ['#d32f2f', 'Đỏ'] };
 function xemDiemCau(s, k, opt = {}) {
-  const NH = nhomCau(s), B = buocPhien(s), qi = (B[k] || B[0]).qi, c = NH[qi]; if (!c) return;
-  if (!cauXong(s, qi)) return toast(nhacChuaXong(c));
+  const NH = nhomCau(s), B = buocPhien(s); let qi = (B[k] || B[0] || { qi: 0 }).qi; if (!NH[qi]) return;
+  /* câu đang chiếu chưa quét đủ (vd. điện thoại đã bấm "Câu tiếp" hoặc câu đúng sai mới quét ý a–c) → mở câu gần nhất đã quét đủ */
+  const xong = NH.map((_, i) => cauXong(s, i)), qiGoc = qi;
+  if (!xong[qi]) { let j = qi; while (j >= 0 && !xong[j]) j--; if (j < 0) j = xong.indexOf(true);
+    if (j < 0) { toast(nhacChuaXong(NH[qi])); const t = document.querySelector('.toast'); if (t) t.style.zIndex = 4000; return; } // thông báo nằm trên màn chiếu
+    qi = j; }
+  const qiDau = qi;
   let studs = sesStudents(s); if (opt.view) studs = studs.filter(x => opt.view.has(x.lop));
   const ids = studs.length ? studs.map(x => x.id) : [...new Set(NH.flatMap(n => n.ks).flatMap(kk => Object.keys(s.ans[kk] || {}).map(Number)))].sort((a, b) => a - b);
   const gotOf = (n, id) => n.ks.map(kk => (s.ans[kk] || {})[id] || '');
-  const O = ids.map(id => { const r = studs.find(x => x.id === id), got = gotOf(c, id), o = chamCauThe(c.p, c.keys, got);
-    const lv = !got.some(Boolean) ? 0 : c.p === 'tf' ? o.dung : (o.pts ? 4 : 0);
-    let tong = 0; for (let i = 0; i <= qi; i++) tong += chamCauThe(NH[i].p, NH[i].keys, gotOf(NH[i], id)).pts; // điểm cộng dồn đến câu này
-    return { id, nm: r ? r.name : 'Thẻ số ' + id, sbd: r && r.sbd ? String(r.sbd) : '', lop: r ? r.lop : '', lv, pts: o.pts, tong: Math.round(tong * 10000) / 10000, hien: got.some(Boolean) ? o.hien : 'không trả lời' }; });
-  tenGon(O); O.forEach(x => x.ma = x.sbd || String(x.id));
-  const dem = [4, 3, 2, 1, 0].map(l => O.filter(x => x.lv === l).length), khongTL = O.filter(x => x.hien === 'không trả lời').length;
-  const ten = (s.cau ? PHAN[c.p] + ' · ' : '') + 'Câu ' + c.so, maxTong = NH.slice(0, qi + 1).reduce((t, n) => t + chamCauThe(n.p, n.keys, n.keys).max, 0), TF = c.p === 'tf';
-  const chu = TF ? [[4, 'Đúng cả 4 ý', '+0,5 đ'], [3, 'Đúng 3 ý', '+0,25 đ'], [2, 'Đúng 2 ý', '+0,125 đ'], [1, 'Đúng 1 ý', '+0,0625 đ'], [0, 'Sai cả 4 ý / không trả lời', '0 đ']]
-    : [[4, 'Trả lời đúng', '+0,25 đ'], [0, 'Sai / không trả lời', '0 đ']];
-  const tk = `<div class="xd-tk">${chu.map(([l, t, d]) => `<div class="xd-tk-o" style="--m:${MAU_O[l][0]}"><b>${dem[[4, 3, 2, 1, 0].indexOf(l)]}</b><span>em</span><small>${t}<br>${d}</small></div>`).join('')}${khongTL ? `<div class="xd-tk-o" style="--m:#757575"><b>${khongTL}</b><span>em</span><small>không giơ thẻ<br>(đã tính trong ô đỏ)</small></div>` : ''}</div>`;
-  const oHS = x => `<div class="xd-o" style="background:${MAU_O[x.lv][0]}"><span class="xd-sbd">${esc(x.ma)}</span><b class="xd-nm" title="${esc(x.nm)}">${esc(x.gon)}</b>${TF ? `<span class="xd-y">${x.hien === 'không trả lời' ? 'không trả lời' : x.lv + '/4 ý đúng'}</span>` : ''}<span class="xd-h">${esc(x.hien)}</span><span class="xd-d">${x.pts ? '+' : ''}${vnDiem(x.pts)} đ</span><span class="xd-tg">Cộng dồn: <b>${vnDiem(x.tong)}</b> đ</span></div>`;
-  const bang = `<div class="xd-bang"><table class="adm-table"><thead><tr><th>Thẻ / SBD</th><th>Họ và tên</th><th>Lớp</th><th>Trả lời</th>${TF ? '<th>Số ý đúng</th>' : '<th>Kết quả</th>'}<th>Điểm câu này</th><th>Điểm cộng dồn (/${vnDiem(maxTong)})</th></tr></thead><tbody>${O.map(x => `<tr><td>${esc(x.ma)}</td><td class="l">${esc(x.nm)}</td><td>${esc(x.lop)}</td><td class="mono">${esc(x.hien)}</td><td style="background:${MAU_O[x.lv][0]};color:#fff;font-weight:800">${TF ? (x.hien === 'không trả lời' ? '–' : x.lv + '/4') : x.pts ? 'Đúng' : 'Sai'}</td><td><b>${x.pts ? '+' : ''}${vnDiem(x.pts)}</b></td><td><b>${vnDiem(x.tong)}</b></td></tr>`).join('')}</tbody></table></div>`;
   const old = document.getElementById('xdiem'); if (old) old.remove();
-  const el = document.createElement('div'); el.id = 'xdiem';
-  el.innerHTML = `<div class="xd-khung"><div class="xd-top wtop"><button class="wbtn dk" id="xdBack" title="Quay lại màn hình trước">◀</button><div class="xd-t"><b>📊 ${esc(ten)}</b> <span>📌 ${esc(s.title)}</span><small>Đáp án: <b>${esc(hienDA(c.p, c.keys))}</b> · ${O.length} học sinh · “Cộng dồn” = tổng điểm từ câu đầu đến câu này (tối đa ${vnDiem(maxTong)} đ)</small></div><button class="btn xd-back" id="xdTab">📋 Dạng bảng</button><button class="wbtn wmin" title="Thu nhỏ">–</button><button class="wbtn wmax" title="Toàn màn hình">☐</button><button class="xd-x" id="xdX" title="Đóng">✕</button></div>
-    ${tk}<div class="xd-grid" style="--n:${Math.max(1, O.length)}">${O.map(oHS).join('') || '<p style="padding:20px">Chưa có học sinh nào.</p>'}</div>${bang}</div>`;
-  document.body.appendChild(el);
-  let fs = false; try { if (opt.full !== false && el.requestFullscreen && !document.fullscreenElement) { el.requestFullscreen().then(() => fs = true).catch(() => {}); } } catch (_) {}
-  const close = () => { if (!el.isConnected) return; document.removeEventListener('keydown', esc1); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} el.remove(); winMini(el, false); navDrop('xdiem'); opt.onClose && opt.onClose(); };
+  const el = document.createElement('div'); el.id = 'xdiem'; let che = 'o'; // o = ô màu · bang = dạng bảng · hang = xếp hạng
+  const ve = () => {
+    const c = NH[qi];
+    const O = ids.map(id => { const r = studs.find(x => x.id === id), got = gotOf(c, id), o = chamCauThe(c.p, c.keys, got);
+      const lv = !got.some(Boolean) ? 0 : c.p === 'tf' ? o.dung : (o.pts ? 4 : 0);
+      let tong = 0; for (let i = 0; i <= qi; i++) tong += chamCauThe(NH[i].p, NH[i].keys, gotOf(NH[i], id)).pts; // điểm cộng dồn đến câu này
+      return { id, nm: r ? r.name : 'Thẻ số ' + id, sbd: r && r.sbd ? String(r.sbd) : '', lop: r ? r.lop : '', lv, pts: o.pts, tong: Math.round(tong * 10000) / 10000, hien: got.some(Boolean) ? o.hien : 'không trả lời' }; });
+    tenGon(O); O.forEach(x => x.ma = x.sbd || String(x.id));
+    const dem = [4, 3, 2, 1, 0].map(l => O.filter(x => x.lv === l).length), khongTL = O.filter(x => x.hien === 'không trả lời').length;
+    const ten = (s.cau ? PHAN[c.p] + ' · ' : '') + 'Câu ' + c.so, maxTong = NH.slice(0, qi + 1).reduce((t, n) => t + chamCauThe(n.p, n.keys, n.keys).max, 0), TF = c.p === 'tf';
+    const chu = TF ? [[4, 'Đúng cả 4 ý', '+0,5 đ'], [3, 'Đúng 3 ý', '+0,25 đ'], [2, 'Đúng 2 ý', '+0,125 đ'], [1, 'Đúng 1 ý', '+0,0625 đ'], [0, 'Sai cả 4 ý / không trả lời', '0 đ']]
+      : [[4, 'Trả lời đúng', '+0,25 đ'], [0, 'Sai / không trả lời', '0 đ']];
+    const tk = `<div class="xd-tk">${chu.map(([l, t, d]) => `<div class="xd-tk-o" style="--m:${MAU_O[l][0]}"><b>${dem[[4, 3, 2, 1, 0].indexOf(l)]}</b><span>em</span><small>${t}<br>${d}</small></div>`).join('')}${khongTL ? `<div class="xd-tk-o" style="--m:#757575"><b>${khongTL}</b><span>em</span><small>không giơ thẻ<br>(đã tính trong ô đỏ)</small></div>` : ''}</div>`;
+    const oHS = x => `<div class="xd-o" style="background:${MAU_O[x.lv][0]}"><span class="xd-sbd">${esc(x.ma)}</span><b class="xd-nm" title="${esc(x.nm)}">${esc(x.gon)}</b>${TF ? `<span class="xd-y">${x.hien === 'không trả lời' ? 'không trả lời' : x.lv + '/4 ý đúng'}</span>` : ''}<span class="xd-h">${esc(x.hien)}</span><span class="xd-d">${x.pts ? '+' : ''}${vnDiem(x.pts)} đ</span><span class="xd-tg">Cộng dồn: <b>${vnDiem(x.tong)}</b> đ</span></div>`;
+    const bang = `<div class="xd-bang"><table class="adm-table"><thead><tr><th>Thẻ / SBD</th><th>Họ và tên</th><th>Lớp</th><th>Trả lời</th>${TF ? '<th>Số ý đúng</th>' : '<th>Kết quả</th>'}<th>Điểm câu này</th><th>Điểm cộng dồn (/${vnDiem(maxTong)})</th></tr></thead><tbody>${O.map(x => `<tr><td>${esc(x.ma)}</td><td class="l">${esc(x.nm)}</td><td>${esc(x.lop)}</td><td class="mono">${esc(x.hien)}</td><td style="background:${MAU_O[x.lv][0]};color:#fff;font-weight:800">${TF ? (x.hien === 'không trả lời' ? '–' : x.lv + '/4') : x.pts ? 'Đúng' : 'Sai'}</td><td><b>${x.pts ? '+' : ''}${vnDiem(x.pts)}</b></td><td><b>${vnDiem(x.tong)}</b></td></tr>`).join('')}</tbody></table></div>`;
+    /* 🏆 XẾP HẠNG theo điểm cộng dồn đến câu này (bằng điểm thì cùng hạng) */
+    const H = O.slice().sort((a, b) => b.tong - a.tong || String(a.nm).localeCompare(String(b.nm), 'vi'));
+    H.forEach((x, i) => x.hang = i && x.tong === H[i - 1].tong ? H[i - 1].hang : i + 1);
+    const huy = h => h === 1 ? '🥇' : h === 2 ? '🥈' : h === 3 ? '🥉' : '';
+    const hang = `<div class="xd-hang"><table class="adm-table"><thead><tr><th>Hạng</th><th>Thẻ / SBD</th><th>Họ và tên</th><th>Lớp</th><th>Điểm câu này</th><th>Điểm cộng dồn (/${vnDiem(maxTong)})</th></tr></thead><tbody>${H.map(x => `<tr class="${x.hang <= 3 && x.tong > 0 ? 'xh-top' : ''}"><td><b>${x.tong > 0 ? huy(x.hang) : ''} ${x.hang}</b></td><td>${esc(x.ma)}</td><td class="l">${esc(x.nm)}</td><td>${esc(x.lop)}</td><td>${x.pts ? '+' : ''}${vnDiem(x.pts)}</td><td><b>${vnDiem(x.tong)}</b></td></tr>`).join('')}</tbody></table></div>`;
+    const truoc = (() => { for (let i = qi - 1; i >= 0; i--) if (xong[i]) return i; return -1; })(), sau = (() => { for (let i = qi + 1; i < NH.length; i++) if (xong[i]) return i; return -1; })();
+    const baoDoi = qi === qiDau && qiDau !== qiGoc ? ` · <b>${esc((s.cau ? PHAN[NH[qiGoc].p] + ' · ' : '') + 'Câu ' + NH[qiGoc].so)} chưa quét đủ – đang xem câu đã quét gần nhất</b>` : '';
+    el.innerHTML = `<div class="xd-khung"><div class="xd-top wtop"><button class="wbtn dk" id="xdBack" title="Quay lại màn hình trước">◀</button><div class="xd-t"><b>📊 ${esc(ten)}</b> <span>📌 ${esc(s.title)}</span><small>Đáp án: <b>${esc(hienDA(c.p, c.keys))}</b> · ${O.length} học sinh · “Cộng dồn” = tổng điểm từ câu đầu đến câu này (tối đa ${vnDiem(maxTong)} đ)${baoDoi}</small></div><button class="btn xd-back" id="xdTruoc" title="Xem điểm câu trước" ${truoc < 0 ? 'disabled' : ''}>◀ Câu trước</button><button class="btn xd-back" id="xdSau" title="Xem điểm câu sau" ${sau < 0 ? 'disabled' : ''}>Câu sau ▶</button><button class="btn xd-back" id="xdHang">${che === 'hang' ? '🟦 Dạng ô màu' : '🏆 Xếp hạng'}</button><button class="btn xd-back" id="xdTab">${che === 'bang' ? '🟦 Dạng ô màu' : '📋 Dạng bảng'}</button><button class="wbtn wmin" title="Thu nhỏ">–</button><button class="wbtn wmax" title="Toàn màn hình">☐</button><button class="xd-x" id="xdX" title="Đóng">✕</button></div>
+      ${tk}<div class="xd-grid" style="--n:${Math.max(1, O.length)}">${O.map(oHS).join('') || '<p style="padding:20px">Chưa có học sinh nào.</p>'}</div>${bang}${hang}</div>`;
+    el.classList.toggle('xd-dangbang', che === 'bang'); el.classList.toggle('xd-xephang', che === 'hang');
+    $('#xdX').onclick = close; $('#xdBack').onclick = () => el.classList.contains('wmini') ? winMini(el, false) : close();
+    $('#xdTab').onclick = () => { che = che === 'bang' ? 'o' : 'bang'; ve(); };
+    $('#xdHang').onclick = () => { che = che === 'hang' ? 'o' : 'hang'; ve(); };
+    $('#xdTruoc').onclick = () => { if (truoc >= 0) { qi = truoc; ve(); } };
+    $('#xdSau').onclick = () => { if (sau >= 0) { qi = sau; ve(); } };
+    el.querySelector('.wmin').onclick = () => { if (document.fullscreenElement) try { document.exitFullscreen(); } catch (_) {} winMini(el, !el.classList.contains('wmini')); };
+    el.querySelector('.wmax').onclick = () => { if (el.classList.contains('wmini')) return winMini(el, false); try { if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen(); } catch (_) {} };
+    el.querySelector('.xd-top').addEventListener('click', e => { if (el.classList.contains('wmini') && !e.target.closest('button')) winMini(el, false); });
+  };
+  const fsCu = document.fullscreenElement; // một cửa sổ khác đang toàn màn hình (vd. màn quét) sẽ che màn xem điểm → đặt màn xem điểm vào trong đó
+  (fsCu && fsCu !== document.documentElement && fsCu !== document.body ? fsCu : document.body).appendChild(el);
+  const close = () => { if (!el.isConnected) return; document.removeEventListener('keydown', esc1); try { if (document.fullscreenElement === el) document.exitFullscreen(); } catch (_) {} el.remove(); winMini(el, false); navDrop('xdiem'); opt.onClose && opt.onClose(); };
   const esc1 = e => { if (e.key === 'Escape' && !document.fullscreenElement) close(); };
+  ve();
+  try { if (opt.full !== false && el.requestFullscreen && !document.fullscreenElement) { el.requestFullscreen().catch(() => {}); } } catch (_) {}
   document.addEventListener('keydown', esc1); navPush('xdiem', close);
-  $('#xdX').onclick = close; $('#xdBack').onclick = () => el.classList.contains('wmini') ? winMini(el, false) : close();
-  $('#xdTab').onclick = () => { const b = el.classList.toggle('xd-dangbang'); $('#xdTab').textContent = b ? '🟦 Dạng ô màu' : '📋 Dạng bảng'; };
-  el.querySelector('.wmin').onclick = () => { if (document.fullscreenElement) try { document.exitFullscreen(); } catch (_) {} winMini(el, !el.classList.contains('wmini')); };
-  el.querySelector('.wmax').onclick = () => { if (el.classList.contains('wmini')) return winMini(el, false); try { if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen(); } catch (_) {} };
-  el.querySelector('.xd-top').addEventListener('click', e => { if (el.classList.contains('wmini') && !e.target.closest('button')) winMini(el, false); });
 }
 const hienDA = (p, keys) => chamCauThe(p, keys, keys).hien; // đáp án dạng dễ đọc: A · ĐSĐS · 1,5
 const vnDiem = v => String(Math.round(v * 10000) / 10000).replace('.', ',');
@@ -641,13 +662,18 @@ function cardResults(s, opt = {}) {
   modal('cres', '🏁 Kết quả chấm bằng thẻ – ' + esc(s.title), `<p>Đáp án: <b class="mono">${esc(keyHien(s))}</b> · ${rows.length} học sinh · Điểm trung bình <b>${vn1(r1(avg))}</b> · tối đa ${vnDiem(maxP)} điểm</p>` +
     (s.cau ? '<p class="note">Nhiều lựa chọn 0,25 điểm/câu. Đúng sai (A = Đúng, B = Sai): 1 ý đúng 0,0625 – 2 ý 0,125 – 3 ý 0,25 – 4 ý 0,5 điểm. Trả lời ngắn: đúng toàn bộ kí tự 0,25 điểm, sai một kí tự 0 điểm (? = cặp thẻ không thành kí tự, _ = thiếu lượt).</p>' : '') +
     `<div class="qdist">${keyStr.map((k, i) => { const co = rows.filter(r => r.chi[i].replace(/[–_]/g, '')), ok = co.filter(r => r.chi[i] === k).length; return `<span title="${ten(i)}">${ten(i)}: ${co.length ? Math.round(ok / co.length * 100) : 0}%</span>`; }).join('')}</div>` + tb,
-    `<button class="btn ghost" id="crUndo">↩ Quay lại</button><button class="btn" id="crA">📈 Phân tích câu hỏi</button><button class="btn" id="crX">⬇ Excel</button><button class="btn" id="crBack">📷 Quét tiếp</button><button class="btn main" id="crSave">💾 Lưu vào kết quả${NET.kind() !== 'local' ? ' & gửi máy chủ' : ''}</button>`);
+    `<button class="btn ghost" id="crUndo">↩ Quay lại</button><button class="btn" id="crH">🏆 Xếp hạng</button><button class="btn" id="crA">📈 Phân tích câu hỏi</button><button class="btn" id="crX">⬇ Excel</button><button class="btn" id="crBack">📷 Quét tiếp</button><button class="btn main" id="crSave">💾 Lưu vào kết quả${NET.kind() !== 'local' ? ' & gửi máy chủ' : ''}</button>`);
   try { luuKetQuaThe(s, rows, false); } catch (_) {} // tự lưu vào 📊 Kết quả trên máy này
   const dong = () => { closeModal('cres'); if (opt.veLai) opt.veLai(); }; // ✕ chỉ đóng bảng điểm – cửa sổ phía sau vẫn mở
   $('#cres .ph .x').onclick = dong;
   $('#crBack').onclick = () => { closeModal('cres'); openScanner(s, { veLai: opt.veLai }); };
   $('#crUndo').onclick = () => { if (opt.from === 'scan') { closeModal('cres'); openScanner(s, { veLai: opt.veLai }); } else dong(); };
   $('#crA').onclick = () => analysisModal(s);
+  $('#crH').onclick = () => { // 🏆 xếp hạng học sinh theo tổng điểm quét thẻ (bằng điểm thì cùng hạng)
+    const H = rows.slice().sort((a, b) => b.pts - a.pts || String(a.name).localeCompare(String(b.name), 'vi')); H.forEach((r, i) => r.hang = i && r.pts === H[i - 1].pts ? H[i - 1].hang : i + 1);
+    const huy = h => h === 1 ? '🥇 ' : h === 2 ? '🥈 ' : h === 3 ? '🥉 ' : '';
+    modal('xhang', '🏆 Xếp hạng – ' + esc(s.title), `<p>${H.length} học sinh · tối đa ${vnDiem(maxP)} điểm</p><div class="adm-wrap"><table class="adm-table"><thead><tr><th>Hạng</th><th>Thẻ</th><th>Họ và tên</th><th>SBD</th><th>Lớp</th><th>Số câu đúng</th><th>Điểm/${vnDiem(maxP)}</th><th>Điểm (thang 10)</th></tr></thead><tbody>${H.map(r => `<tr${r.hang <= 3 && r.pts > 0 ? ' style="background:#fff6d6;font-weight:700"' : ''}><td><b>${r.pts > 0 ? huy(r.hang) : ''}${r.hang}</b></td><td>${r.id}</td><td class="l">${esc(r.name)}</td><td>${esc(r.sbd)}</td><td>${esc(r.lop)}</td><td>${r.ok}/${N}</td><td>${vnDiem(r.pts)}</td><td><b>${vn1(r.s10)}</b></td></tr>`).join('')}</tbody></table></div>`, `<button class="btn main" onclick="closeModal('xhang')">Đóng</button>`);
+  };
   $('#crX').onclick = () => download(buildXlsx({ name: 'ChamThe', title: 'KẾT QUẢ CHẤM BẰNG THẺ ABCD – ' + s.title, sub: ['Đáp án: ' + keyHien(s) + ' · Xuất lúc ' + fmtStamp(new Date().toISOString())],
     head: ['Thẻ', 'Họ và tên', 'Số báo danh', 'Lớp', 'Trường', ...keyStr.map((k, i) => ten(i) + ' (' + k + ')'), 'Số câu đúng', 'Số câu', 'Điểm', 'Điểm thang 10'], widths: [6, 26, 12, 8, 22, ...nhom.map(c => c.p === 'tf' ? 20 : 9), 11, 8, 8, 12],
     rows: rows.map(r => [r.id, r.name, r.sbd, r.lop, r.truong, ...r.chi.map((c, i) => nhom[i].p === 'tf' ? `${c} (${r.ct[i].dung} đúng, ${r.ct[i].sai} sai)` : c), r.ok, N, r.pts, r.s10]) }), 'ChamThe_' + s.title.replace(/[^\wÀ-ỹ]+/g, '_') + '.xlsx');

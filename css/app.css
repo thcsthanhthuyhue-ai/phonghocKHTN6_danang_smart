@@ -499,6 +499,9 @@ table.bangma.to th,table.bangma.to td{font-size:30px;padding:8px 22px}
 #xdiem .xd-y{font-size:clamp(12px,1.05vw,17px);font-weight:800;background:rgba(255,255,255,.28);border-radius:6px;padding:0 6px;margin:1px 0}
 #xdiem .xd-bang{display:none;flex:1;overflow:auto;padding:8px}#xdiem.xd-dangbang .xd-bang{display:block}#xdiem.xd-dangbang .xd-grid{display:none}
 #xdiem .xd-bang .adm-table{width:100%;font-size:clamp(13px,1.2vw,18px)}
+#xdiem .xd-hang{display:none;flex:1;overflow:auto;padding:8px}#xdiem.xd-xephang .xd-hang{display:block}#xdiem.xd-xephang .xd-grid,#xdiem.xd-xephang .xd-tk{display:none}
+#xdiem .xd-hang .adm-table{width:100%;font-size:clamp(14px,1.4vw,22px)}#xdiem .xd-hang tr.xh-top td{background:#fff6d6;font-weight:800}
+#xdiem .xd-back:disabled{opacity:.45;cursor:default}
 #xdiem .xd-top .wbtn{width:48px;height:48px}
 /* trình chiếu câu đúng sai: đủ bối cảnh + 4 nhận định */
 .pj-ctx{font-size:clamp(17px,2vw,28px)}
