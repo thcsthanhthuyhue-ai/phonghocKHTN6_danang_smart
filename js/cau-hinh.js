@@ -4,7 +4,7 @@
    - backend: 'firebase' (chế độ thành phố) | 'sheets' | 'local'
    - fb: cấu hình Firebase (apiKey, projectId, email quản trị tổng)
    - settings: testMinutes (phút làm bài kiểm tra), practiceMinutes, graceSec (số giây
-     được phép rời màn hình trước khi tự động thu bài), fullscreen, showAnswers, source
+     được phép rời màn hình trước khi bị ghi vi phạm), fullscreen, showAnswers, source
    - pubUrl: địa chỉ trang web sau khi đăng GitHub Pages
    ===================================================================== */
 window.APP_CFG = {
