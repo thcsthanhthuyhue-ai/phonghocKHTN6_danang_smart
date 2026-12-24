@@ -803,7 +803,7 @@ function showResult(rec, g, sent) {
     ${sent === 'sent' ? '<br>' + ui('sent') : sent === 'fail' ? '<br>' + ui('sendFail') : ''}</p>
     ${canReview ? reviewHTML(rec) : `<div class="fb show info">🔒 ${ui('reviewHidden')}</div>`}</div>`;
   const ov = modal('exam', '📊 ' + ui('result') + ' – ' + esc(topicName(rec.topic)), '', `<button class="btn ghost" onclick="closeModal('exam')">${ui('close')}</button><button class="btn main" id="rvAgain">${ui('again')}</button>`);
-  ov.classList.remove('testmode');
+  ov.classList.remove('testmode'); winMini(ov, false); // bài bị thu khi đang thu nhỏ: mở lại để thấy kết quả
   ov.querySelector('.pb').outerHTML = h;
   $('#rvAgain').onclick = () => { closeModal('exam'); openStart(rec.mode, rec.topic); };
   if (rec.score10 >= 8) confetti(rec.score10 >= 9);
@@ -883,6 +883,7 @@ function showGuard() {
     if (Date.now() - EX.awayAt > SET.graceSec * 1000) return autoSubmit('away');
     if (SET.fullscreen && canFull() && !isFull()) goFull();
     if (AC.small()) { toast(laCamUng() ? '⚠️ Hãy tắt cửa sổ nổi / chia đôi màn hình và mở trình duyệt toàn màn hình.' : '⚠️ Hãy phóng to cửa sổ trình duyệt (nút ☐ hoặc phím F11) rồi bấm lại.'); return; }
+    const wx = $('#exam'); if (wx && wx.classList.contains('wmini')) winMini(wx, false); 
     EX.awayAt = null; AC.nf = 0; saveProg(); clearInterval(AC.timer); hideGuard();
   };
 }
