@@ -1,6 +1,7 @@
 # Phòng học đa năng KHTN 6
 
-© 2026 Bản quyền thuộc nhóm tác giả Trương Khôi Nguyên & Hồ Đức Thắng.
+© 2026 Tác giả chính: ThS. Nguyễn Văn Cần, Phạm Xuân Giáp, ThS. Trần Thị Diễm Thuỳ.  
+Thành viên tham gia: HS Trương Khôi Nguyên, HS Hồ Đức Thắng.  
 Phê duyệt nội dung: NGƯT. ThS. Lê Thanh Sơn (Vật lí), NGƯT. ThS. Nguyễn Thị Ánh Hà (Vật lí), ThS. Nguyễn Văn Cần (Vật lí), ThS. Huỳnh Thị Thanh Hương (Sinh học), Cử nhân Phạm Văn Giáp (Sinh học), Cử nhân Nguyễn Thịnh (Sinh học), ThS. Trần Thị Diệm Thùy (Hóa học).
 Phê duyệt ngôn ngữ: ThS. Dương Thị Thu Hằng (Tiếng Anh), ThS. Nguyễn Văn Cần (Tiếng Pháp).
 Trường THCS Thanh Thủy – Thành phố Huế
