@@ -2,7 +2,7 @@
 /* ================== HỌC SINH: CHỌN TRƯỜNG → TÌM TÊN → CHỌN ĐỀ (chế độ thành phố) ================== */
 async function cityStart(mode, topic) {
   const prog = store.get(LS_PROG, null);
-  if (prog && prog.mode === mode && prog.mode === 'test' && prog.awayAt) { EX = prog; resumeExam(); return; }
+  if (prog && prog.mode === 'test' && mode === 'test') { EX = prog; resumeExam(); return; } // bài kiểm tra dang dở: không được bỏ để làm lại
   if (prog && prog.mode === mode && await confirmBox('↻', ui('resume', { n: esc(prog.info.name) }), ui('ok'))) { EX = prog; resumeExam(); return; }
   if (prog && prog.mode === mode) localStorage.removeItem(LS_PROG);
   const st = store.get('PDLA_city_student', {}); // nhớ trường đã chọn trên máy này
@@ -81,6 +81,7 @@ async function cityStart(mode, topic) {
       try { installExam(e, await CITY.examBank(e._id)); } catch (er) { return feedback($('#sFb'), 'bad', '✘ ' + esc(er.message)); }
       cfg = { minutes: e.minutes, show: !!e.show, en: e.en || null, need: e.need || [12, 5, 6], examId: e._id, examSchool: e.school, examOwner: e.ownerUid || '' };
     }
+    $('#sGo').disabled = true; if (!cfg) await Promise.race([loadSettings(), new Promise(z => setTimeout(z, 4000))]); // lấy cài đặt chung mới nhất (phần tiếng Anh, thời gian…) trước khi ra đề
     closeModal('startBox'); startExam(mode, pick, info, cfg);
   };
 }
@@ -123,11 +124,10 @@ function lockGuide() {
    Lưu trữ: chỉ máy này / Google Sheets / Firebase · Đếm lượt truy cập · Quản trị
    © 2026 Trương Khôi Nguyên & Hồ Đức Thắng – Phê duyệt chuyên môn: ThS. Nguyễn Văn Cần
    ===================================================================== */
-const LS_RES = 'PDLA_KHTN6_results', LS_ROSTER = 'PDLA_KHTN6_roster', LS_PW = 'PDLA_KHTN6_pw', LS_PROG = 'PDLA_KHTN6_progress2',
+const LS_RES = 'PDLA_KHTN6_results', LS_ROSTER = 'PDLA_KHTN6_roster', LS_PW = 'PDLA_KHTN6_pw', LS_PROG = 'PDLA_KHTN6_progress2', LS_SEEN = 'PDLA_KHTN6_seen', LS_DONE = 'PDLA_KHTN6_done',
   LS_SET = 'PDLA_KHTN6_settings', LS_BK = 'PDLA_KHTN6_backend', LS_VIS = 'PDLA_KHTN6_visits', LS_LANG = 'PDLA_KHTN6_lang', LS_MUTE = 'PDLA_KHTN6_mute';
 const EMBED = (() => { try { return JSON.parse(JSON.stringify(window.APP_CFG || {})); } catch (_) { return {}; } })();
 const DEF_SET = { testMinutes: 45, practiceMinutes: 45, showAnswers: false, graceSec: 6, fullscreen: true, source: 'both' };
-const VISIT_BASE = 11200; // số lượt truy cập ban đầu
 const LS_GV = 'PDLA_KHTN6_gvbank';
 let SET = Object.assign({}, DEF_SET, EMBED.settings || {}, store.get(LS_SET, {}));
 const BK = () => Object.assign({ backend: 'local', sheetUrl: '', fb: { apiKey: '', projectId: '' } }, EMBED, store.get(LS_BK, {}));
@@ -298,10 +298,13 @@ async function countVisit() {
     if (s) { store.set('PDLA_KHTN6_visits_pending', 0); store.set(SRV, { total: s.total, today: s.today, day }); VISITS = s; updVisits(); }
   } catch (_) { store.set('PDLA_KHTN6_visits_pending', cho); }
 }
-const visTotal = () => VISITS ? VISIT_BASE + VISITS.total : VISIT_BASE;
+/* Lượt truy cập LŨY KẾ = lượt của bản phần mềm trước (nhóm tác giả tính luỹ kế lượt truy cập trang web trường cũ, không phải bộ đếm này đo)
+   + lượt bộ đếm của bản này ghi nhận. Hộp 👁 luôn hiển thị riêng từng phần. */
+const LUOT_BAN_TRUOC = 11200;
+const visTotal = () => LUOT_BAN_TRUOC + (VISITS ? VISITS.total : 0);
 function updVisits() { const b = $('#hdVisits'); if (b) b.innerHTML = `👁 <b>${visTotal().toLocaleString('vi-VN')}</b> <span class="hide-sm">${ui('visits')}</span>`; }
 function showVisits() {
-  modal('visBox', '👁 ' + ui('visitsTitle'), `<div class="scorebox"><div>${ui('allTime')}<b>${visTotal().toLocaleString('vi-VN')}</b></div><div>${ui('today')}<b>${VISITS ? VISITS.today.toLocaleString('vi-VN') : '…'}</b></div></div>${VISITS && !VISITS.server ? `<p class="note">${ui('localCount')}</p>` : ''}`, `<button class="btn main" onclick="closeModal('visBox')">${ui('close')}</button>`, true);
+  modal('visBox', '👁 ' + ui('visitsTitle'), `<div class="scorebox"><div>${ui('allTime')}<b>${visTotal().toLocaleString('vi-VN')}</b></div><div>${ui('today')}<b>${VISITS ? VISITS.today.toLocaleString('vi-VN') : '…'}</b></div></div><p class="note">${ui('banTruoc')}: <b>${LUOT_BAN_TRUOC.toLocaleString('vi-VN')}</b><br>${ui('banNay')}: <b>${VISITS ? VISITS.total.toLocaleString('vi-VN') : '…'}</b></p>${VISITS && !VISITS.server ? `<p class="note">${ui('localCount')}</p>` : ''}`, `<button class="btn main" onclick="closeModal('visBox')">${ui('close')}</button>`, true);
 }
 
 /* ================== DANH SÁCH HỌC SINH (máy này + máy chủ) ================== */
@@ -309,8 +312,11 @@ async function loadRoster() {
   try { const r = await NET.getShared('roster'); if (Array.isArray(r) && r.length) store.set(LS_ROSTER, r); } catch (_) {}
   return store.get(LS_ROSTER, []);
 }
-async function loadSettings() {
-  try { const s = await NET.getShared('settings'); if (s && typeof s === 'object') { SET = Object.assign({}, DEF_SET, s); store.set(LS_SET, SET); } } catch (_) {}
+async function loadSettings() { // trả về true nếu đọc được cài đặt trên máy chủ
+  let s = null; try { s = await NET.getShared('settings'); } catch (_) {}
+  if (s && typeof s === 'object') { SET = Object.assign({}, DEF_SET, s); store.set(LS_SET, SET); return true; }
+  if (NET.kind() === 'firebase') SET = Object.assign({}, SET, { en: { mode: 'none', value: 0 } }); // không đọc được máy chủ: không dùng lại mức tiếng Anh cũ còn nhớ trên máy
+  return false;
 }
 
 /* ================== GIAO DIỆN CHÍNH ================== */
@@ -363,7 +369,7 @@ function buildPaper0(topic, cfg) {
   const parts = { mc: [], tf: [], sa: [] };
   if (topic === 'GV' || /^EX_/.test(topic)) {
     const nd = cfg && cfg.need || [12, 5, 6], need = { mc: nd[0], tf: nd[1], sa: nd[2] }, enCfg = cfg ? cfg.en : SET.en, wantEn = enCfg && enCfg.mode && enCfg.mode !== 'none';
-    ['mc', 'tf', 'sa'].forEach(p => { let ord = shuffledIdx(BANKS[topic][p].length); if (wantEn) ord = ord.filter(i => BANKS[topic][p][i].en).concat(ord.filter(i => !BANKS[topic][p][i].en)).slice(0, need[p]); ord.slice(0, need[p]).forEach(i => parts[p].push({ t: topic, p, i })); });
+    ['mc', 'tf', 'sa'].forEach(p => { let ord = shuffledIdx(BANKS[topic][p].length); if (wantEn) ord = ord.filter(i => BANKS[topic][p][i].en).concat(ord.filter(i => !BANKS[topic][p][i].en)).slice(0, need[p]); else ord = ord.filter(i => !BANKS[topic][p][i].en).concat(ord.filter(i => BANKS[topic][p][i].en)); /* khai 'Không có' tiếng Anh: câu [EN] chỉ dùng khi thiếu câu tiếng Việt */ ord.slice(0, need[p]).forEach(i => parts[p].push({ t: topic, p, i })); });
     ['mc', 'tf', 'sa'].forEach(p => parts[p] = shuffledIdx(parts[p].length).map(i => parts[p][i]));
   } else if (!isCH(topic)) {
     ['mc', 'tf', 'sa'].forEach(p => shuffledIdx(BANKS[topic][p].length).forEach(i => parts[p].push({ t: topic, p, i })));
@@ -395,8 +401,8 @@ Object.values(BANKS).forEach(b => b.mc.forEach(q => { if (q.a === undefined) q.a
 async function openStart(mode, topic) {
   if (CITY.on()) return cityStart(mode, topic);
   const prog = store.get(LS_PROG, null);
+  if (prog && prog.mode === 'test' && mode === 'test') { EX = prog; resumeExam(); return; } // bài kiểm tra dang dở: không được bỏ để làm lại
   if (prog && prog.mode === mode && await confirmBox('↻', ui('resume', { n: esc(prog.info.name) }), ui('ok'))) { EX = prog; resumeExam(); return; }
-  if (prog && prog.mode === mode && prog.mode === 'test' && prog.awayAt) { EX = prog; resumeExam(); return; }
   if (prog && prog.mode === mode) localStorage.removeItem(LS_PROG);
   const tlist = (SET.source !== 'gv' ? ALLT().map(t => ({ id: t.id, name: tr(t.name) })) : []).concat(SET.source !== 'app' && BANKS.GV ? [{ id: 'GV', name: '📄 ' + gvTitle() }] : []);
   if (!tlist.length) tlist.push(...ALLT().map(t => ({ id: t.id, name: tr(t.name) })));
@@ -458,11 +464,15 @@ function startExam(mode, topic, info, cfg) {
 function resumeExam() {
   setLang(EX.lang);
   if (/^EX_/.test(EX.topic) && !BANKS[EX.topic] && EX.bank) BANKS[EX.topic] = EX.bank;
-  if (EX.mode === 'test' && EX.awayAt && Date.now() - EX.awayAt > SET.graceSec * 1000) { autoSubmit('away'); return; }
+  if (EX.mode === 'test') { // tắt máy, đóng trình duyệt, sập nguồn: tính từ lần cuối còn thấy HS trên màn hình làm bài
+    if (store.get(LS_DONE, 0) === EX.t0) { EX = null; localStorage.removeItem(LS_PROG); return; }
+    const seen = store.get(LS_SEEN, null), last = EX.awayAt || (seen && seen.t0 === EX.t0 ? seen.at : 0);
+    if (last && Date.now() - last > SET.graceSec * 1000) { if (!EX.awayAt) EX.warns = (EX.warns || 0) + 1; EX.awayAt = last; autoSubmit('away'); return; }
+  }
   EX.awayAt = null; renderExam();
 }
 const saveProg = () => { if (EX) store.set(LS_PROG, EX); };
-function goFull() { const d = document.documentElement; try { (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); } catch (_) {} }
+function goFull() { const d = document.documentElement, hong = () => { AC.noFull = true; }; try { const p = (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); if (p && p.then) p.then(() => { AC.noFull = false; }, hong); } catch (_) { hong(); } } // máy không cho toàn màn hình thì không bắt lỗi HS
 const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 const canFull = () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
 function watermarkURL(info) {
@@ -718,11 +728,17 @@ function grade(ex) {
   return { p1: r2(p1), p2, p3: r2(p3), score, score10: r1(score / max * 10), per, max, m1, m2, m3, bo, bn };
 }
 let SUBMITTING = false;
+/* Bài đã được thu ở một thẻ (tab) khác của trình duyệt → thẻ này dừng, không nộp lần hai */
+function daThuNoiKhac() { clearInterval(exTick); AC.stop(); hideGuard(); EX = null; localStorage.removeItem(LS_PROG); closeModal('exam'); toast('⛔ Bài kiểm tra này đã được thu ở một cửa sổ khác.'); }
+window.addEventListener('storage', e => { if (e.key === LS_DONE && EX && EX.mode === 'test' && !SUBMITTING && store.get(LS_DONE, 0) === EX.t0) daThuNoiKhac(); });
 async function autoSubmit(why) { if (!EX || SUBMITTING) return; EX.auto = why; await submitExam(why); }
 async function submitExam(why) {
-  if (!EX || SUBMITTING) return; SUBMITTING = true;
+  if (!EX || SUBMITTING) return;
+  if (EX.mode === 'test') { if (store.get(LS_DONE, 0) === EX.t0) return daThuNoiKhac(); store.set(LS_DONE, EX.t0); }
+  SUBMITTING = true;
   clearInterval(exTick); AC.stop(); hideGuard();
-  const g = grade(EX), now = new Date();
+  // thu bài do rời màn hình: giờ nộp là lúc hết số giây cho phép, không phải lúc HS mở máy lại
+  const g = grade(EX), now = new Date(why === 'away' && EX.awayAt ? Math.min(Date.now(), EX.awayAt + SET.graceSec * 1000) : Date.now());
   const rec = {
     id: 'R' + now.getTime().toString(36) + Math.random().toString(36).slice(2, 7), mode: EX.mode, topic: EX.topic, topicName: topicName(EX.topic, 'vi'), lang: EX.lang,
     name: EX.info.name, sbd: EX.info.sbd, lop: EX.info.lop, truong: EX.info.truong, free: !!EX.info.free, khongTinh: !!EX.info.khongTinh,
@@ -732,7 +748,7 @@ async function submitExam(why) {
     paper: EX.items.map(x => [x.t, x.p, x.i, x.en ? 1 : 0]), ord: EX.ord, ans: EX.ans, key: sha256hex(norm(EX.info.name) + '|' + norm(EX.info.sbd) + '|' + norm(EX.info.truong)).slice(0, 16)
   };
   const all = store.get(LS_RES, []); all.push(rec); store.set(LS_RES, all);
-  localStorage.removeItem(LS_PROG);
+  localStorage.removeItem(LS_PROG); localStorage.removeItem(LS_SEEN);
   if (isFull()) try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (_) {}
   const sent = await NET.addResult(rec);
   showResult(rec, g, sent);
@@ -819,24 +835,50 @@ const AC = {
   on: false, w0: 0, h0: 0, timer: null,
   block(e) { if (AC.on && !(e.target && e.target.id === 'saIn' && e.type !== 'copy' && e.type !== 'cut')) e.preventDefault(); },
   away(reason) {
-    if (!AC.on || !EX || EX.awayAt) return;
+    if (!AC.on || !EX) return;
+    if (reason === 'hidden') AC.hid = true;
+    if (EX.awayAt) return;
+    AC.why = reason; AC.hid = reason === 'hidden';
     EX.awayAt = Date.now(); EX.warns = (EX.warns || 0) + 1; saveProg(); alarmStart(); showGuard();
     clearInterval(AC.timer);
     AC.timer = setInterval(() => {
       if (!EX || !EX.awayAt) return clearInterval(AC.timer);
       const left = SET.graceSec - Math.floor((Date.now() - EX.awayAt) / 1000);
+      if (left > 0 && AC.back()) return;
       const el = $('#gCount'); if (el) el.textContent = Math.max(0, left);
+      document.title = `⚠️ ${Math.max(0, left)}s – ${ui('backToTest')}`; // thấy được trên thanh tác vụ khi đã thu nhỏ
       if (left <= 0) { clearInterval(AC.timer); autoSubmit('away'); }
     }, 250);
   },
   check() { // gọi khi có thể đã quay lại
     if (!AC.on || !EX) return;
     if (EX.awayAt && Date.now() - EX.awayAt > SET.graceSec * 1000) { autoSubmit('away'); return; }
+    AC.back();
   },
+  thieuFull() { return SET.fullscreen && canFull() && !AC.noFull && !isFull(); },
+  /* HS đã quay lại trong số giây cho phép (kể cả vừa bấm "Cắt"/"Thoát" cuộc gọi, tin nhắn) → tự làm bài tiếp */
+  back() {
+    if (!EX || !EX.awayAt || AC.why === 'print' || AC.why === 'mini') return false; // 'mini': phải bấm nút quay lại
+    if (document.hidden || !document.hasFocus() || AC.small()) return false;
+    if (AC.thieuFull()) { // đã quay lại nhưng trình duyệt mất toàn màn hình: phải chạm nút, cho đếm lại từ đầu một lần
+      if (AC.why !== 'fullscreen') { AC.why = 'fullscreen'; EX.awayAt = Date.now(); saveProg(); }
+      return false;
+    }
+    AC.tiep(); toast(`⚠️ Em vừa rời màn hình kiểm tra${EX.warns ? ` (lần ${EX.warns})` : ''}. Rời quá ${SET.graceSec} giây là bài tự nộp.`); return true;
+  },
+  tiep() {
+    // điện thoại: chỉ bị che thoáng qua (chuông gọi, thông báo) mà không mở ứng dụng khác → không tính là vi phạm
+    if (laCamUng() && !AC.hid && (AC.why === 'blur' || AC.why === 'nofocus')) EX.warns = Math.max(0, (EX.warns || 0) - 1);
+    EX.awayAt = null; AC.nf = 0; clearInterval(AC.timer); AC.seen(); saveProg(); hideGuard(); AC.sang();
+  },
+  seen() { if (EX && !EX.awayAt) store.set(LS_SEEN, { t0: EX.t0, at: Date.now() }); },
+  hide() { AC.seen(); saveProg(); },
+  /* Giữ màn hình sáng để điện thoại không tự khoá khi HS đang đọc đề */
+  async sang() { try { if (AC.on && navigator.wakeLock && !document.hidden && (!AC.wl || AC.wl.released)) { AC.wl = await navigator.wakeLock.request('screen'); if (!AC.on) AC.wl.release(); } } catch (_) {} },
   vis() { if (document.hidden) AC.away('hidden'); else AC.check(); },
   blur() { AC.away('blur'); },
   focus() { AC.check(); },
-  fs() { if (AC.on && SET.fullscreen && canFull() && !isFull()) AC.away('fullscreen'); },
+  fs() { if (!AC.on) return; if (AC.thieuFull()) AC.away('fullscreen'); else AC.back(); },
   resize() { if (!AC.on) return; const a = innerWidth * innerHeight, a0 = AC.w0 * AC.h0; const rot = (innerWidth > innerHeight) !== (AC.w0 > AC.h0); if (rot) { AC.w0 = innerWidth; AC.h0 = innerHeight; return; } if (a < a0 * 0.6) AC.away('split'); },
   /* Cửa sổ quá nhỏ so với màn hình: cửa sổ nổi / chia đôi màn hình (Android, iPad) hoặc cửa sổ không phóng to (Windows, macOS) */
   small() {
@@ -850,22 +892,27 @@ const AC = {
   },
   poll() {
     if (!AC.on || !EX || EX.mode !== 'test') return;
+    // máy ngủ / gập máy: đồng hồ bị dừng, khi chạy lại thấy khoảng trống quá số giây cho phép
+    const p0 = AC.lp || Date.now(); AC.lp = Date.now();
+    if (!EX.awayAt && AC.lp - p0 > SET.graceSec * 1000 + 1500) { EX.awayAt = p0; EX.warns = (EX.warns || 0) + 1; autoSubmit('away'); return; }
+    AC.seen();
     if (Date.now() - AC.t0 < 4000) return; // chờ trình duyệt vào toàn màn hình
     if (!document.hasFocus()) { AC.nf = (AC.nf || 0) + 1; if (AC.nf >= 2) AC.away('nofocus'); } else AC.nf = 0;
-    if (AC.small()) AC.away('small');
+    if (AC.small()) AC.away('small'); else if (AC.thieuFull()) AC.away('fullscreen');
   },
   key(e) { if (!AC.on) return; const k = (e.key || '').toLowerCase(); if (k === 'printscreen' || ((e.ctrlKey || e.metaKey) && ['c', 'p', 's', 'u', 'a', 'x'].includes(k))) { e.preventDefault(); if (k === 'printscreen') AC.away('print'); } },
   start() {
-    if (AC.on) return; AC.on = true; AC.w0 = innerWidth; AC.h0 = innerHeight; AC.t0 = Date.now(); AC.nf = 0;
+    if (AC.on) return; AC.on = true; AC.w0 = innerWidth; AC.h0 = innerHeight; AC.t0 = Date.now(); AC.nf = 0; AC.lp = 0; AC.title = document.title; AC.seen(); AC.sang();
     clearInterval(AC.pt); AC.pt = setInterval(AC.poll, 700);
     ['copy', 'cut', 'contextmenu', 'dragstart'].forEach(ev => document.addEventListener(ev, AC.block, true));
     document.addEventListener('visibilitychange', AC.vis); window.addEventListener('blur', AC.blur); window.addEventListener('focus', AC.focus);
     document.addEventListener('fullscreenchange', AC.fs); document.addEventListener('webkitfullscreenchange', AC.fs); window.addEventListener('resize', AC.resize);
-    document.addEventListener('keydown', AC.key, true); document.addEventListener('keyup', AC.key, true); window.addEventListener('pagehide', () => saveProg());
+    document.addEventListener('keydown', AC.key, true); document.addEventListener('keyup', AC.key, true); window.addEventListener('pagehide', AC.hide);
     document.body.classList.add('exam-on');
   },
   stop() {
-    AC.on = false; clearInterval(AC.timer); clearInterval(AC.pt);
+    if (AC.on) window.removeEventListener('pagehide', AC.hide);
+    AC.on = false; try { if (AC.wl) AC.wl.release(); } catch (_) {} AC.wl = null; clearInterval(AC.timer); clearInterval(AC.pt);
     ['copy', 'cut', 'contextmenu', 'dragstart'].forEach(ev => document.removeEventListener(ev, AC.block, true));
     document.removeEventListener('visibilitychange', AC.vis); window.removeEventListener('blur', AC.blur); window.removeEventListener('focus', AC.focus);
     document.removeEventListener('fullscreenchange', AC.fs); document.removeEventListener('webkitfullscreenchange', AC.fs); window.removeEventListener('resize', AC.resize);
@@ -881,20 +928,20 @@ function showGuard() {
   $('#gBack').onclick = () => {
     if (!EX) return hideGuard();
     if (Date.now() - EX.awayAt > SET.graceSec * 1000) return autoSubmit('away');
-    if (SET.fullscreen && canFull() && !isFull()) goFull();
+    if (SET.fullscreen && canFull() && !isFull()) { AC.t0 = Date.now() - 2000; goFull(); }
     if (AC.small()) { toast(laCamUng() ? '⚠️ Hãy tắt cửa sổ nổi / chia đôi màn hình và mở trình duyệt toàn màn hình.' : '⚠️ Hãy phóng to cửa sổ trình duyệt (nút ☐ hoặc phím F11) rồi bấm lại.'); return; }
     const wx = $('#exam'); if (wx && wx.classList.contains('wmini')) winMini(wx, false); 
-    EX.awayAt = null; AC.nf = 0; saveProg(); clearInterval(AC.timer); hideGuard();
+    AC.tiep();
   };
 }
-function hideGuard() { alarmStop(); const g = $('#guard'); if (g) g.classList.remove('show'); }
+function hideGuard() { alarmStop(); if (AC.title) document.title = AC.title; const g = $('#guard'); if (g) g.classList.remove('show'); }
 
 /* ================== HƯỚNG DẪN ================== */
 function openHelp() {
   const H = {
     vi: `<h3>1. Phòng thí nghiệm ảo</h3><ul><li>Ở <b>Trang chủ</b> chọn một bài → <b>Vào phòng thí nghiệm</b>. Dùng các thẻ trong phòng thí nghiệm để làm thí nghiệm (kéo thả bằng chuột hoặc ngón tay).</li></ul>
 <h3>2. Luyện tập (tự học)</h3><ul><li>Bấm <b>📝 Luyện tập</b>, chọn chủ đề và ngôn ngữ, tìm tên của em (gõ vài chữ trong họ tên rồi chọn) hoặc chọn <b>Thí sinh tự do</b>.</li><li>Trả lời từng câu, bấm <b>✔ Kiểm tra đáp án</b> để xem đúng/sai và <b>lời giải chi tiết</b>. Được quay lại câu trước. Không có chống gian lận.</li></ul>
-<h3>3. Kiểm tra</h3><ul><li>Bấm <b>🧪 Kiểm tra</b>, nhập thông tin, đọc quy chế, <b>bật chế độ Không làm phiền</b> rồi xác nhận.</li><li>Mỗi lần một câu, phải trả lời mới sang câu tiếp, không quay lại. Phần III nhập tối đa 4 kí tự; câu chọn nhận định ghi số thứ tự tăng dần, viết liền (ví dụ 135).</li><li>Rời màn hình → cảnh báo đếm ngược; quá thời gian cho phép sẽ <b>tự thu bài</b>. Hết giờ cũng tự thu bài.</li><li>Đáp án, lời giải chỉ hiện nếu giáo viên cho phép.</li></ul>
+<h3>3. Kiểm tra</h3><ul><li>Bấm <b>🧪 Kiểm tra</b>, nhập thông tin, đọc quy chế, <b>bật chế độ Không làm phiền</b> rồi xác nhận.</li><li>Mỗi lần một câu, phải trả lời mới sang câu tiếp, không quay lại. Phần III nhập tối đa 4 kí tự; câu chọn nhận định ghi số thứ tự tăng dần, viết liền (ví dụ 135).</li><li>Thu nhỏ, mở cửa sổ khác, tắt máy hoặc <b>nghe</b> cuộc gọi → cảnh báo đếm ngược; quá thời gian cho phép sẽ <b>tự thu bài</b>. Có cuộc gọi, tin nhắn mà em bấm <b>Cắt / Thoát</b> và ở lại bài thì làm tiếp bình thường. Hết giờ cũng tự thu bài.</li><li>Đáp án, lời giải chỉ hiện nếu giáo viên cho phép.</li></ul>
 <h3>4. Ngôn ngữ · Âm thanh · Lượt truy cập</h3><ul><li>Chọn Tiếng Việt / English / Français ở góc trên. Nút 🔊 bật/tắt tiếng "ping – pong". Nút 👁 xem số lượt truy cập.</li></ul>
 <h3>5. Giáo viên – 🔐 Quản trị</h3><ul><li>Xem, lọc, sắp xếp, kết xuất Excel kết quả; tải danh sách học sinh; cài đặt thời gian, thời gian cho phép rời màn hình, cho xem đáp án; chọn nơi lưu trữ (máy này / Google Sheets / Firebase); xoá kết quả (cần mật khẩu cấp cao).</li></ul>`,
     en: `<h3>1. Virtual labs</h3><ul><li>On the <b>Home</b> page choose a lesson → <b>Open the lab</b>. Use the tabs to run experiments (drag with mouse or finger). The labs are in Vietnamese.</li></ul>
@@ -1146,7 +1193,7 @@ function renderAdmin(tab) {
   $('#sTest').onclick = async () => {
     if (JSON.stringify(readBK()) !== JSON.stringify(BK()) && !await requireSuper('Đổi cấu hình máy chủ để kiểm tra kết nối.')) return;
     store.set(LS_BK, readBK()); store.set('PDLA_KHTN6_sheetKey', $('#gKey').value); sessionStorage.removeItem('PDLA_fb_anon');
-    try { const v = await NET.hit(false); if (!v) return feedback($('#sFb'), 'info', 'Đang ở chế độ "Chỉ máy này".'); feedback($('#sFb'), 'good', `✔ Kết nối thành công. Máy chủ ghi nhận ${(VISIT_BASE + v.total).toLocaleString('vi-VN')} lượt truy cập (đã gồm ${VISIT_BASE.toLocaleString('vi-VN')} lượt ban đầu).`); }
+    try { const v = await NET.hit(false); if (!v) return feedback($('#sFb'), 'info', 'Đang ở chế độ "Chỉ máy này".'); feedback($('#sFb'), 'good', `✔ Kết nối thành công. Máy chủ ghi nhận ${(v.total).toLocaleString('vi-VN')} lượt truy cập của bản này (chưa gồm ${LUOT_BAN_TRUOC.toLocaleString('vi-VN')} lượt ước tính của bản trước).`); }
     catch (e) { feedback($('#sFb'), 'bad', '✘ Không kết nối được: ' + esc(e.message)); }
   };
   $('#gCode').onclick = () => download(new Blob([APPS_SCRIPT], { type: 'text/plain;charset=utf-8' }), 'MayChu_PhongDoLuongAo_AppsScript.gs.txt');
