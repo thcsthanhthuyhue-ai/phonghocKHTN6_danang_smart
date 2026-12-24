@@ -231,7 +231,7 @@ svg text{font-family:"Segoe UI",Roboto,Arial,sans-serif}
     <li><b>Ô nhiễm không khí</b>: chất gây ô nhiễm (bụi, khói, khí thải: CO, SO₂, NO₂…); nguồn: giao thông, nhà máy, đốt rác, đốt rơm rạ, cháy rừng, núi lửa…</li>
     <li><b>Biện pháp bảo vệ</b>: trồng nhiều cây xanh, dùng năng lượng sạch, phương tiện công cộng, xử lí khí thải, không đốt rác bừa bãi, tiết kiệm điện…</li>
   </ol>
-  <div class="key">🔑 Không khí: 78 % N₂ – 21 % O₂ – 1 % khí khác. Oxygen duy trì sự cháy và sự sống.</div>
+  <div class="key">🔑 Không khí: khoảng 78 % N₂, khoảng 21 % O₂, khoảng 1 % khí khác. Oxygen duy trì sự cháy và sự sống.</div>
 </div>
 </section>
 </main>
@@ -471,7 +471,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 (function () {
   const svg = $('#ox'); let t = -1, run = null;
   const pie = $('#pie');
-  (function () { const P = [[78, '#1e88e5'], [21, '#43a047'], [1, '#fb8c00']]; let a0 = -Math.PI / 2, s = ''; P.forEach(([v, c]) => { const a1 = a0 + v / 100 * 2 * Math.PI, L = v > 50 ? 1 : 0; s += `<path d="M150 150 L${150 + 130 * Math.cos(a0)} ${150 + 130 * Math.sin(a0)} A130 130 0 ${L} 1 ${150 + 130 * Math.cos(a1)} ${150 + 130 * Math.sin(a1)}z" fill="${c}" stroke="#fff" stroke-width="2"/>`; a0 = a1; }); s += `<text x="110" y="210" font-size="24" font-weight="800" fill="#fff">78 %</text><text x="160" y="80" font-size="20" font-weight="800" fill="#fff" transform="rotate(0)">21 %</text>`; pie.innerHTML = s; })();
+  (function () { const P = [[78, '#1e88e5'], [21, '#43a047'], [1, '#fb8c00']]; let a0 = -Math.PI / 2, s = ''; P.forEach(([v, c]) => { const a1 = a0 + v / 100 * 2 * Math.PI, L = v > 50 ? 1 : 0; s += `<path d="M150 150 L${150 + 130 * Math.cos(a0)} ${150 + 130 * Math.sin(a0)} A130 130 0 ${L} 1 ${150 + 130 * Math.cos(a1)} ${150 + 130 * Math.sin(a1)}z" fill="${c}" stroke="#fff" stroke-width="2"/>`; a0 = a1; }); s += `<text x="110" y="210" font-size="24" font-weight="800" fill="#fff">≈ 78 %</text><text x="58" y="100" font-size="20" font-weight="800" fill="#fff" transform="rotate(0)">≈ 21 %</text>`; pie.innerHTML = s; })();
   function draw() {
     const lift = t < 0 ? 0 : Math.max(0, Math.min(1, (t - 2.5) / 4));
     const burn = t >= 0 && t < 3.5;

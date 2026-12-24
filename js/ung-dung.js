@@ -121,7 +121,7 @@ function lockGuide() {
    PHÒNG HỌC ĐA NĂNG KHTN 6 – ỨNG DỤNG CHÍNH
    Trang chủ · Phòng thí nghiệm · Luyện tập · Kiểm tra (chống gian lận)
    Lưu trữ: chỉ máy này / Google Sheets / Firebase · Đếm lượt truy cập · Quản trị
-   © 2026 Tác giả chính: ThS. Nguyễn Văn Cần, Phạm Xuân Giáp, ThS. Trần Thị Diễm Thuỳ
+   © 2026 Tác giả chính: ThS. Nguyễn Văn Cần, Phạm Văn Giáp, ThS. Trần Thị Diễm Thuỳ
    Thành viên tham gia: HS Trương Khôi Nguyên, HS Hồ Đức Thắng
    ===================================================================== */
 const LS_RES = 'PDLA_KHTN6_results', LS_ROSTER = 'PDLA_KHTN6_roster', LS_PW = 'PDLA_KHTN6_pw', LS_PROG = 'PDLA_KHTN6_progress2', LS_SEEN = 'PDLA_KHTN6_seen', LS_DONE = 'PDLA_KHTN6_done',

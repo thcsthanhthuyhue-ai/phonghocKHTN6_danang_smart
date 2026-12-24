@@ -1,6 +1,6 @@
 # Phòng đo lường ảo KHTN 6 – Chương I 
 
-© 2026 Tác giả chính: ThS. Nguyễn Văn Cần, Phạm Xuân Giáp, ThS. Trần Thị Diễm Thuỳ.  
+© 2026 Tác giả chính: ThS. Nguyễn Văn Cần, Phạm Văn Giáp, ThS. Trần Thị Diễm Thuỳ.  
 Thành viên tham gia: HS Trương Khôi Nguyên, HS Hồ Đức Thắng.  
 Trường THCS Thanh Thủy – Thành phố Huế
 
