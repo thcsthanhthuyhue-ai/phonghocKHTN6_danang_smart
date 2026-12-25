@@ -395,19 +395,30 @@ const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').repla
 /* ================== Khung giao diện chung ================== */
 /* ===== NÚT QUAY LẠI (◀ của trình duyệt / điện thoại): mỗi màn hình mở ra ghi một bước vào lịch sử,
    bấm quay lại chỉ đóng màn hình trên cùng và trở về màn hình ngay trước đó – không thoát khỏi phần mềm ===== */
-const NAV = { st: [], skip: 0, on: !!(window.history && history.pushState), khong: new Set(['exam', 'toast']) };
+const NAV = { st: [], sau: 0, cho: 0, hen: 0, on: !!(window.history && history.pushState), khong: new Set(['exam', 'toast']) }; // sau: số bước đang có trong lịch sử; cho: đang đợi trình duyệt lùi xong
 function navPush(id, close) {
   if (!NAV.on || NAV.khong.has(id) || NAV.st.some(x => x.id === id)) return;
-  NAV.st.push({ id, close }); try { history.pushState({ nav: id, n: NAV.st.length }, ''); } catch (_) {}
+  NAV.st.push({ id, close }); if (!NAV.hen) navKhop();
 }
 function navDrop(id) { // màn hình được đóng bằng nút trong phần mềm: bỏ bước lịch sử tương ứng
   const i = NAV.st.findIndex(x => x.id === id); if (i < 0) return;
-  NAV.st.splice(i, 1); NAV.skip++; try { history.back(); } catch (_) { NAV.skip--; }
+  NAV.st.splice(i, 1); if (!NAV.hen) NAV.hen = setTimeout(() => { NAV.hen = 0; navKhop(); }, 0); // gộp các lần đóng – mở liền nhau
 }
-window.addEventListener('popstate', () => {
-  if (NAV.skip > 0) { NAV.skip--; return; }
-  const t = NAV.st.pop(); if (!t) return;
-  try { t.close(); } catch (_) {}
+/* Đưa số bước lịch sử về đúng số màn hình đang mở. Lùi lịch sử là việc trình duyệt làm sau, nên phải đợi lùi xong
+   mới ghi bước mới; nếu không, đóng – mở nhanh sẽ lùi quá và thoát khỏi phần mềm. */
+function navKhop() {
+  if (NAV.cho) return; const n = NAV.st.length;
+  try {
+    if (NAV.sau > n) { NAV.cho = setTimeout(() => { NAV.cho = 0; navKhop(); }, 1500); history.go(n - NAV.sau); return; }
+    while (NAV.sau < n) { history.pushState({ nav: NAV.st[NAV.sau].id, n: NAV.sau + 1 }, ''); NAV.sau++; }
+  } catch (_) {}
+}
+if (NAV.on) try { history.replaceState({ n: 0 }, ''); } catch (_) {}
+window.addEventListener('popstate', e => {
+  NAV.sau = (e.state && e.state.n) || 0;
+  if (NAV.cho) { clearTimeout(NAV.cho); NAV.cho = 0; navKhop(); return; }
+  while (NAV.st.length > NAV.sau) { const t = NAV.st.pop(); try { t.close(); } catch (_) {} }
+  if (!NAV.hen) navKhop();
 });
 /* ===== KHUNG CỬA SỔ CHUNG: mọi cửa sổ có ◀ Quay lại (góc trái) và – Thu nhỏ · □ Phóng to · ✕ Đóng (góc phải).
    ✕ chỉ đóng ĐÚNG cửa sổ đó – cửa sổ bên dưới (ví dụ 🔐 Quản trị) vẫn mở nguyên. ===== */
