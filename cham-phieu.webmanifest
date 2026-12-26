@@ -1,9 +1,9 @@
 {
-  "id": "./cham-phieu",
+  "id": "/phonghocKHTN6_danang_smart/cham-phieu",
   "name": "Chấm phiếu tô Huế Smart 7991 – KHTN 6",
   "short_name": "Chấm phiếu KHTN",
-  "start_url": "./index.html?app=cham",
-  "scope": "./",
+  "start_url": "./cham.html?app=cham",
+  "scope": "./cham.html",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#ffffff",
