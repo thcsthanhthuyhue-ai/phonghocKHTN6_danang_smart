@@ -411,33 +411,40 @@ function parseCSV(text) {
 }
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
 
+/* Danh sách xuất từ phần mềm trường học hay tách HỌ ĐỆM và TÊN thành 2 cột (tiêu đề "Họ và tên" gộp ô, hoặc "Họ đệm" | "Tên"): ghép lại thành một cột Họ và tên */
+/* dòng cuối bảng không phải học sinh: Tổng cộng, Người lập… ("Tống" là họ, khác "Tổng") */
+const dongTong = r => { const C = Array.from(r || []).map(v => String(v == null ? '' : v).normalize('NFC').trim().toLowerCase()).filter(Boolean); return C.some(c => /^(tổng|cộng)(\s*[:.=\d(]|\s*$|\s+(cộng|số|học sinh|danh sách|toàn)(?!\p{L}))/u.test(c) || /^(người lập|hiệu trưởng|giáo viên chủ nhiệm|danh sách (này |trên )?(có|gồm))/.test(c) || /^tong cong[\s:.\d]*$/.test(c)); };
+function ghepHoTen(goc) {
+  const co = goc.findIndex(r => r && r.some(c => /ho va ten|ho ten|^ho$|^ho (va )?(ten |chu )?(dem|lot)$/.test(norm(c)))), rows = co < 0 ? goc : goc.filter((r, k) => k <= co || !dongTong(r));
+  const T = v => String(v == null ? '' : v).trim(), chu = v => /\p{L}/u.test(T(v)) && !/\d/.test(T(v));
+  const hi = rows.findIndex(r => r && r.some(c => /ho va ten|ho ten|^ho$|^ho (va )?(ten |chu )?(dem|lot)$/.test(norm(c)))); if (hi < 0) return rows;
+  const H = rows[hi].map(norm), i = H.findIndex(h => /ho va ten|ho ten|^ho$|^ho (va )?(ten |chu )?(dem|lot)$/.test(h)), dem = /^ho$|(dem|lot)$/.test(H[i]); let j = -1;
+  if (dem) j = H.findIndex((h, k) => k !== i && /^ten( hoc sinh| hs)?$/.test(h)); if (j < 0 && (!H[i + 1] || H[i + 1] === 'ten')) j = i + 1; if (j < 0) return rows;
+  const D = rows.slice(hi + 1).filter(r => r && T(r[i])); if (!D.length || D.filter(r => chu(r[j])).length < D.length * .6) return dem ? rows.map((r, k) => k === hi ? r.map((c, q) => q === i ? 'Họ và tên' : c) : r) : rows;
+  return rows.map((r, k) => { if (!r || k < hi) return r; const o = Array.from(r); if (k === hi) { o[i] = 'Họ và tên'; o[j] = '(tên)'; } else if (chu(r[j])) { o[i] = (T(r[i]) + ' ' + T(r[j])).trim(); o[j] = ''; } return o; });
+}
+
 /* ================== Khung giao diện chung ================== */
 /* ===== NÚT QUAY LẠI (◀ của trình duyệt / điện thoại): mỗi màn hình mở ra ghi một bước vào lịch sử,
    bấm quay lại chỉ đóng màn hình trên cùng và trở về màn hình ngay trước đó – không thoát khỏi phần mềm ===== */
-const NAV = { st: [], sau: 0, cho: 0, hen: 0, on: !!(window.history && history.pushState), khong: new Set(['exam', 'toast']) }; // sau: số bước đang có trong lịch sử; cho: đang đợi trình duyệt lùi xong
+const NAV = { st: [], d: 0, bay: false, on: !!(window.history && history.pushState), khong: new Set(['exam', 'toast']) };
+/* d: số bước đang có trong lịch sử. Lệnh lùi của trình duyệt chạy trễ, nên khi đang lùi (bay) thì chờ xong mới thêm hoặc lùi tiếp */
+function navKhop() {
+  if (NAV.bay) return; const n = NAV.st.length;
+  try { if (NAV.d > n) { NAV.bay = true; history.go(n - NAV.d); setTimeout(() => { if (NAV.bay === true) { NAV.bay = false; NAV.d = (history.state && history.state.n) || 0; navKhop(); } }, 1500); } else while (NAV.d < n) { NAV.d++; history.pushState({ nav: NAV.st[NAV.d - 1].id, n: NAV.d }, ''); } } catch (_) { NAV.bay = false; }
+}
 function navPush(id, close) {
   if (!NAV.on || NAV.khong.has(id) || NAV.st.some(x => x.id === id)) return;
-  NAV.st.push({ id, close }); if (!NAV.hen) navKhop();
+  NAV.st.push({ id, close }); navKhop();
 }
 function navDrop(id) { // màn hình được đóng bằng nút trong phần mềm: bỏ bước lịch sử tương ứng
   const i = NAV.st.findIndex(x => x.id === id); if (i < 0) return;
-  NAV.st.splice(i, 1); if (!NAV.hen) NAV.hen = setTimeout(() => { NAV.hen = 0; navKhop(); }, 0); // gộp các lần đóng – mở liền nhau
+  NAV.st.splice(i, 1); setTimeout(navKhop, 0);
 }
-/* Đưa số bước lịch sử về đúng số màn hình đang mở. Lùi lịch sử là việc trình duyệt làm sau, nên phải đợi lùi xong
-   mới ghi bước mới; nếu không, đóng – mở nhanh sẽ lùi quá và thoát khỏi phần mềm. */
-function navKhop() {
-  if (NAV.cho) return; const n = NAV.st.length;
-  try {
-    if (NAV.sau > n) { NAV.cho = setTimeout(() => { NAV.cho = 0; navKhop(); }, 1500); history.go(n - NAV.sau); return; }
-    while (NAV.sau < n) { history.pushState({ nav: NAV.st[NAV.sau].id, n: NAV.sau + 1 }, ''); NAV.sau++; }
-  } catch (_) {}
-}
-if (NAV.on) try { history.replaceState({ n: 0 }, ''); } catch (_) {}
 window.addEventListener('popstate', e => {
-  NAV.sau = (e.state && e.state.n) || 0;
-  if (NAV.cho) { clearTimeout(NAV.cho); NAV.cho = 0; navKhop(); return; }
-  while (NAV.st.length > NAV.sau) { const t = NAV.st.pop(); try { t.close(); } catch (_) {} }
-  if (!NAV.hen) navKhop();
+  NAV.d = (e.state && e.state.n) || 0; if (NAV.bay) { NAV.bay = false; return navKhop(); }
+  const t = NAV.st.pop(); if (!t) return;
+  try { t.close(); } catch (_) {} navKhop();
 });
 /* ===== KHUNG CỬA SỔ CHUNG: mọi cửa sổ có ◀ Quay lại (góc trái) và – Thu nhỏ · □ Phóng to · ✕ Đóng (góc phải).
    ✕ chỉ đóng ĐÚNG cửa sổ đó – cửa sổ bên dưới (ví dụ 🔐 Quản trị) vẫn mở nguyên. ===== */
